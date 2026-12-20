@@ -474,6 +474,7 @@
         return { name: it.name, opt: findOpt(it, l.opt)?.label || '', qty: l.qty, price: priceOf(it, l.opt) };
       }),
       total: totalAll(),
+      sent: SHOP.orderEndpoint ? 'sending' : 'off',
     };
     localStorage.setItem(LAST_KEY, JSON.stringify(order));
     // Ghi nhớ thông tin khách cho lần sau
@@ -484,6 +485,44 @@
     form.elements.agree.checked = false;
     renderConfirm(order);
     goStep(3);
+    sendOrder(order, form.elements.website.value);
+  }
+
+  /* Gửi đơn tự động về Google Sheets + Gmail của quán */
+  async function sendOrder(o, honeypot = '') {
+    if (!SHOP.orderEndpoint) return;
+    setSent(o, 'sending');
+    const payload = {
+      code: o.code, name: o.name, phone: o.phone, method: o.method, address: o.address, time: o.time, note: o.note,
+      items: o.items, total: o.total, freeShip: freeShip(o.total), freeShipKm: FS_KM, website: honeypot,
+    };
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      // Gửi dạng text/plain để không bị trình duyệt chặn (CORS) với Google Apps Script
+      const res = await fetch(SHOP.orderEndpoint, { method: 'POST', body: JSON.stringify(payload), signal: ctrl.signal });
+      const data = await res.json();
+      setSent(o, data.ok ? 'ok' : 'fail');
+    } catch {
+      setSent(o, 'fail');
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function setSent(o, state) {
+    o.sent = state;
+    localStorage.setItem(LAST_KEY, JSON.stringify(o));
+    const el = $('#send-status');
+    if (el) el.outerHTML = sendStatusHTML(o);
+  }
+  function sendStatusHTML(o) {
+    const map = {
+      sending: ['is-sending', '⏳ Đang gửi đơn tới quán…'],
+      ok: ['is-ok', '✅ Quán đã nhận được đơn của bạn. Gọi xác nhận để quán bắt đầu nấu nhé!'],
+      fail: ['is-fail', '⚠️ Chưa gửi được đơn tự động (mạng chập chờn?). Vui lòng <b>gọi</b> hoặc <b>nhắn Zalo</b> đơn cho quán bên dưới. <button type="button" class="link" data-resend>Thử gửi lại</button>'],
+    };
+    const m = map[o.sent];
+    return m ? `<p class="send-status ${m[0]}" id="send-status" role="status">${m[1]}</p>` : '<span id="send-status" hidden></span>';
   }
 
   function renderConfirm(o) {
@@ -494,6 +533,7 @@
         <div class="confirm__ok">✓</div>
         <h3>Đơn của bạn đã sẵn sàng!</h3>
         <p class="confirm__code">Mã đơn: <b>${esc(o.code)}</b></p>
+        ${sendStatusHTML(o)}
 
         <div class="callbox">
           <p class="callbox__title">📢 Bước cuối: vui lòng <b>gọi cho quán</b> để xác nhận đơn</p>
@@ -603,6 +643,8 @@
     } else if (t.matches('[data-goto-menu]')) {
       closeModal($('#cart-modal'));
       document.getElementById('thuc-don').scrollIntoView({ behavior: 'smooth' });
+    } else if (t.matches('[data-resend]')) {
+      try { sendOrder(JSON.parse(localStorage.getItem(LAST_KEY))); } catch {}
     } else if (t.matches('[data-show-last]')) {
       try { renderConfirm(JSON.parse(localStorage.getItem(LAST_KEY))); goStep(3); } catch {}
     }

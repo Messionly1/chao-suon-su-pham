@@ -22,6 +22,9 @@ const SHOP = {
   // trong bán kính freeShipKm. Xa hơn / đơn nhỏ hơn: quán báo phí ship khi gọi.
   freeShipMin: 100,
   freeShipKm: 3,
+  // Link "Ứng dụng web" của Google Apps Script (xem HUONG-DAN-NHAN-DON.md).
+  // Để trống '' = tắt gửi đơn tự động (khách chỉ gọi / nhắn Zalo / SMS).
+  orderEndpoint: '',
 };
 
 const CATEGORIES = [

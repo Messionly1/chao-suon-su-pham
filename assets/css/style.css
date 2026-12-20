@@ -585,3 +585,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ship-bar.is-done { background: #e8f3df; }
 .ship-bar.is-done .ship-bar__track span { background: var(--green); }
 .callbox__tip { background: var(--yellow-soft); padding: 8px 12px; border-radius: 10px; margin: 0 0 12px; }
+
+/* Trạng thái gửi đơn tự động */
+.send-status { border-radius: 12px; padding: 10px 12px; font-size: .88rem; margin: 10px 0 0; text-align: left; }
+.send-status.is-sending { background: var(--paper); color: var(--brown-2); }
+.send-status.is-ok { background: #e8f3df; color: #335a1f; }
+.send-status.is-fail { background: var(--red-soft); color: var(--red-dark); }
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
