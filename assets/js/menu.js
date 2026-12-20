@@ -24,7 +24,7 @@ const SHOP = {
   freeShipKm: 3,
   // Link "Ứng dụng web" của Google Apps Script (xem HUONG-DAN-NHAN-DON.md).
   // Để trống '' = tắt gửi đơn tự động (khách chỉ gọi / nhắn Zalo / SMS).
-  orderEndpoint: '',
+  orderEndpoint: 'https://script.google.com/macros/s/AKfycbyt-wlxeoceSyMboSjysTcXH2MQtktPAzO8KcJdWeFfUde5OIzqBF_zhHIsqXrJNojKLw/exec',
 };
 
 const CATEGORIES = [
