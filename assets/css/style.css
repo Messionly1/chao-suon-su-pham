@@ -593,5 +593,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .send-status.is-fail { background: var(--red-soft); color: var(--red-dark); }
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
-/* Bảng chọn suất / loại chè luôn nằm trên giỏ hàng (mở từ "Gọi thêm" trong giỏ) */
-#option-modal { z-index: 110; }
+/* Thứ tự chồng của các modal do JS đặt (modal mở sau nằm trên). Mặc định an toàn: */
+#option-modal { z-index: 120; }

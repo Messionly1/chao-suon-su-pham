@@ -51,7 +51,7 @@
     const nx = nextOpening();
     const when = !nx ? '' : nx.offset === 0 ? 'hôm nay' : nx.offset === 1 ? 'sáng mai' : DAY_NAMES[nx.day];
     return reason === 'late'
-      ? `Quán ngừng nhận đặt món online từ ${fmtMin(lastOrderMin())} để kịp phục vụ. Bạn vẫn có thể gọi trực tiếp hoặc ghé quán trước ${SHOP.closeHour}h nhé! Mai quán mở lại lúc ${SHOP.openHour}h.`
+      ? `Quán ngừng nhận đặt món online từ ${fmtMin(lastOrderMin())} để kịp phục vụ. Bạn vẫn có thể gọi trực tiếp hoặc ghé quán trước ${SHOP.closeHour}h nhé! Quán mở lại lúc ${SHOP.openHour}h ${when}.`
       : `Quán đang nghỉ – mở lại lúc ${SHOP.openHour}h ${when} (Thứ 2 – Thứ 7, ${SHOP.openHour}h – ${SHOP.closeHour}h). Bạn cứ chọn món sẵn, giỏ hàng sẽ được giữ lại để đặt khi quán mở cửa.`;
   }
 
@@ -125,7 +125,7 @@
   function addToCart(id, opt = null, qty = 1) {
     const key = lineKey(id, opt);
     const line = cart.find((l) => lineKey(l.id, l.opt) === key);
-    if (line) line.qty += qty; else cart.push({ id, opt, qty });
+    if (line) line.qty = Math.min(99, line.qty + qty); else cart.push({ id, opt, qty: Math.min(99, qty) });
     saveCart();
     const item = findItem(id);
     const o = findOpt(item, opt);
@@ -290,7 +290,7 @@
       $('#opt-qty').textContent = qty;
       $('#opt-sum').textContent = money(priceOf(m, opt) * qty);
     };
-    body.addEventListener('change', sum);
+    body.onchange = sum;
     $('#opt-dec').onclick = () => { qty = Math.max(1, qty - 1); sum(); };
     $('#opt-inc').onclick = () => { qty = Math.min(99, qty + 1); sum(); };
     $('#opt-add').onclick = () => {
@@ -302,24 +302,41 @@
   }
 
   /* ---------- Modal chung ---------- */
-  let lastFocus = null;
+  // Ngăn xếp modal: modal mở sau nằm trên cùng. Mỗi modal thêm 1 mục lịch sử trình duyệt
+  // để nút Back của điện thoại đóng modal thay vì thoát khỏi trang.
+  const modalStack = [];
+  const closeTimers = new WeakMap();
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const topModal = () => modalStack[modalStack.length - 1];
+
   function openModal(el) {
-    lastFocus = document.activeElement;
+    clearTimeout(closeTimers.get(el)); // huỷ lệnh đóng đang chờ (khi bấm mở lại thật nhanh)
+    if (!modalStack.includes(el)) {
+      el._lastFocus = document.activeElement;
+      modalStack.push(el);
+      el.style.zIndex = 100 + modalStack.length * 10;
+      history.pushState({ cspModal: el.id }, '');
+    }
     el.hidden = false;
     document.body.classList.add('no-scroll');
     requestAnimationFrame(() => el.classList.add('is-open'));
-    setTimeout(() => el.querySelector('.modal__close')?.focus(), 50);
+    setTimeout(() => el.querySelector('.modal__close')?.focus({ preventScroll: true }), 50);
     syncCartUI();
   }
-  function closeModal(el) {
+  function closeModal(el, fromHistory = false) {
+    if (!el || !modalStack.includes(el)) return;
+    // Đóng bằng nút trên trang → lùi lịch sử; sự kiện popstate sẽ gọi lại hàm này
+    if (!fromHistory && history.state?.cspModal === el.id) { history.back(); return; }
+    modalStack.splice(modalStack.indexOf(el), 1);
     el.classList.remove('is-open');
-    setTimeout(() => {
+    closeTimers.set(el, setTimeout(() => {
       el.hidden = true;
-      if ($$('.modal').every((m) => m.hidden)) document.body.classList.remove('no-scroll');
+      if (!modalStack.length) document.body.classList.remove('no-scroll');
       syncCartUI();
-      lastFocus?.focus?.();
-    }, 200);
+      if (el._lastFocus?.isConnected) el._lastFocus.focus({ preventScroll: true });
+    }, 200));
   }
+  window.addEventListener('popstate', () => { if (topModal()) closeModal(topModal(), true); });
 
   /* ---------- Quy trình đặt món ---------- */
   function goStep(n) {
@@ -472,8 +489,17 @@
   function submitOrder(e) {
     e.preventDefault();
     const form = e.currentTarget;
+    if (!cart.length) { goStep(1); renderCartList(); return; }
     if (!validate(form)) return;
     if (!orderWindow().ok) { goStep(1); renderCartList(); toast('Quán vừa hết giờ nhận đơn online'); return; }
+    // Trang để mở lâu: giờ nhận đã chọn có thể đã qua → làm mới danh sách giờ
+    const chosen = form.elements.time.value;
+    fillTimeOptions();
+    if (form.elements.time.value !== chosen) {
+      toast('Giờ nhận bạn chọn đã qua, vui lòng chọn lại');
+      form.elements.time.focus();
+      return;
+    }
     const order = {
       code: makeCode(),
       createdAt: Date.now(),
@@ -499,7 +525,7 @@
     form.elements.agree.checked = false;
     renderConfirm(order);
     goStep(3);
-    sendOrder(order, form.elements.website.value);
+    sendOrder(order, form.elements.csp_hp.value);
     track('dat-mon-thanh-cong', 'Đặt món thành công');
   }
 
@@ -575,7 +601,7 @@
 
         <p class="confirm__alt">Không tiện gọi? Gửi đơn qua tin nhắn:</p>
         <div class="btn-row btn-row--wrap">
-          <button class="btn btn--ghost" type="button" id="send-zalo">💬 Gửi qua Zalo</button>
+          <a class="btn btn--ghost" id="send-zalo" href="https://zalo.me/${SHOP.zalo}" target="_blank" rel="noopener">💬 Gửi qua Zalo</a>
           <a class="btn btn--ghost" id="send-sms" href="sms:${SHOP.phone}?&body=${encodeURIComponent(text)}">✉️ Gửi SMS</a>
           <button class="btn btn--ghost" type="button" id="copy-order">📋 Sao chép đơn</button>
         </div>
@@ -600,17 +626,19 @@
 
     $('#copy-order').onclick = () => copy(text).then(() => toast('Đã sao chép đơn hàng'));
     $('#send-sms').addEventListener('click', () => track('gui-sms', 'Gửi đơn qua SMS'));
+    // Là link thật (không mở bằng hẹn giờ) để Safari trên iPhone không chặn.
+    // Sao chép đơn ngay trong lúc bấm, rồi để link tự mở Zalo.
     $('#send-zalo').onclick = () => {
       track('gui-zalo', 'Gửi đơn qua Zalo');
-      copy(text).then(() => {
-        toast('Đã sao chép đơn – mở Zalo và dán vào tin nhắn nhé!');
-        setTimeout(() => window.open(`https://zalo.me/${SHOP.zalo}`, '_blank', 'noopener'), 600);
-      });
+      copy(text).then(() => toast('Đã sao chép đơn – dán vào tin nhắn Zalo cho quán nhé!'));
     };
-    $('#new-order').onclick = () => {
-      closeModal($('#cart-modal'));
-      document.getElementById('thuc-don').scrollIntoView({ behavior: 'smooth' });
-    };
+    $('#new-order').onclick = goToMenu;
+  }
+
+  // Đóng giỏ hàng rồi mới cuộn tới thực đơn (đợi modal đóng hẳn để không bị giật trên iPhone)
+  function goToMenu() {
+    closeModal($('#cart-modal'));
+    setTimeout(() => document.getElementById('thuc-don').scrollIntoView({ behavior: 'smooth' }), 300);
   }
 
   function copy(text) {
@@ -659,25 +687,27 @@
     } else if (t.matches('[data-close]')) {
       closeModal(t.closest('.modal'));
     } else if (t.matches('[data-goto-menu]')) {
-      closeModal($('#cart-modal'));
-      document.getElementById('thuc-don').scrollIntoView({ behavior: 'smooth' });
+      goToMenu();
     } else if (t.matches('[data-resend]')) {
       try { sendOrder(JSON.parse(localStorage.getItem(LAST_KEY))); } catch {}
     } else if (t.matches('[data-show-last]')) {
-      try { renderConfirm(JSON.parse(localStorage.getItem(LAST_KEY))); goStep(3); } catch {}
+      try {
+        const last = JSON.parse(localStorage.getItem(LAST_KEY));
+        if (last.sent === 'sending') last.sent = 'fail'; // lần gửi trước bị ngắt giữa chừng → cho gửi lại
+        renderConfirm(last); goStep(3);
+      } catch {}
     }
   });
 
   // Đếm lượt bấm gọi quán (mọi nút 📞 trên trang)
   document.addEventListener('click', (e) => {
     if (e.target.closest('a[href^="tel:"]')) track('bam-goi-quan', 'Bấm gọi quán');
-    else if (e.target.closest('a[href*="zalo.me"]')) track('bam-zalo', 'Bấm nhắn Zalo');
+    else if (e.target.closest('a[href*="zalo.me"]:not(#send-zalo)')) track('bam-zalo', 'Bấm nhắn Zalo');
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const open = $$('.modal').filter((m) => !m.hidden).pop();
-    if (open) closeModal(open);
+    if (topModal()) closeModal(topModal());
   });
 
   $('#to-step-2').addEventListener('click', () => {

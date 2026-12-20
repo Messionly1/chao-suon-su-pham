@@ -52,6 +52,12 @@ function doPost(e) {
       : 'Tự đến lấy';
 
     const sh = getSheet_();
+    // Chống ghi trùng: khách bấm "Thử gửi lại" khi lần trước thực ra đã tới nơi
+    const code = clean_(o.code, 20);
+    if (sh.getLastRow() > 1) {
+      const codes = sh.getRange(Math.max(2, sh.getLastRow() - 199), 2, Math.min(200, sh.getLastRow() - 1), 1).getValues();
+      if (codes.some(function (r) { return String(r[0]) === code; })) return json_({ ok: true, code: code, duplicate: true });
+    }
     sh.appendRow([
       new Date(),
       safe_(clean_(o.code, 20)),
@@ -68,6 +74,7 @@ function doPost(e) {
     ]);
     const row = sh.getLastRow();
     sh.getRange(row, 10).setNumberFormat('#,##0"đ"');
+    sh.getRange(row, 3).setDataValidation(statusRule_()); // ô Trạng thái luôn có danh sách chọn
     sh.getRange(row, 1, 1, HEADERS.length).setVerticalAlignment('top').setWrap(true);
 
     sendMail_(o, items, ship);
@@ -99,10 +106,9 @@ function getSheet_() {
       .forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
     sh.getRange('A:A').setNumberFormat('dd/MM HH:mm');
     // Cột Trạng thái: danh sách chọn
-    sh.getRange(2, 3, 1000, 1).setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
+    sh.getRange(2, 3, 1000, 1).setDataValidation(statusRule_());
     // Tô màu theo trạng thái
-    const r = sh.getRange(2, 1, 1000, HEADERS.length);
+    const r = sh.getRange('A2:L');
     const rule = function (text, color) {
       return SpreadsheetApp.newConditionalFormatRule()
         .whenFormulaSatisfied('=$C2="' + text + '"').setBackground(color).setRanges([r]).build();
@@ -116,6 +122,10 @@ function getSheet_() {
     if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
   }
   return sh;
+}
+
+function statusRule_() {
+  return SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build();
 }
 
 function validate_(o) {
