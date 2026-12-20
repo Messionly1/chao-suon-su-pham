@@ -592,3 +592,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .send-status.is-ok { background: #e8f3df; color: #335a1f; }
 .send-status.is-fail { background: var(--red-soft); color: var(--red-dark); }
 .hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Bảng chọn suất / loại chè luôn nằm trên giỏ hàng (mở từ "Gọi thêm" trong giỏ) */
+#option-modal { z-index: 110; }
