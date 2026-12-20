@@ -26,7 +26,7 @@ const SHOP = {
   // Để trống '' = tắt gửi đơn tự động (khách chỉ gọi / nhắn Zalo / SMS).
   // Đếm lượt truy cập (GoatCounter): tên mã đã đăng ký, ví dụ 'chaosuonsupham'
   // → xem số liệu tại https://chaosuonsupham.goatcounter.com. Để trống '' = tắt.
-  goatcounter: '',
+  goatcounter: 'chaosuonsupham',
   orderEndpoint: 'https://script.google.com/macros/s/AKfycbyt-wlxeoceSyMboSjysTcXH2MQtktPAzO8KcJdWeFfUde5OIzqBF_zhHIsqXrJNojKLw/exec',
 };
 
