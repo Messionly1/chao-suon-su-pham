@@ -83,6 +83,20 @@
     }
   }
 
+  /* ---------- Đếm lượt truy cập (GoatCounter) ---------- */
+  function initAnalytics() {
+    if (!SHOP.goatcounter || TEST_MODE) return; // không đếm lượt vào bằng link thử ?thu=1
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.dataset.goatcounter = `https://${SHOP.goatcounter}.goatcounter.com/count`;
+    document.head.appendChild(s);
+  }
+  // Ghi một "sự kiện" (đặt món, bấm gọi…) để xem trong bảng thống kê
+  function track(name, title) {
+    try { window.goatcounter?.count?.({ path: name, title: title || name, event: true }); } catch {}
+  }
+
   /* ---------- Freeship ---------- */
   const FS_MIN = SHOP.freeShipMin, FS_KM = SHOP.freeShipKm;
   const freeShip = (total) => total >= FS_MIN;
@@ -486,6 +500,7 @@
     renderConfirm(order);
     goStep(3);
     sendOrder(order, form.elements.website.value);
+    track('dat-mon-thanh-cong', 'Đặt món thành công');
   }
 
   /* Gửi đơn tự động về Google Sheets + Gmail của quán */
@@ -584,11 +599,14 @@
       </div>`;
 
     $('#copy-order').onclick = () => copy(text).then(() => toast('Đã sao chép đơn hàng'));
-    $('#send-zalo').onclick = () =>
+    $('#send-sms').addEventListener('click', () => track('gui-sms', 'Gửi đơn qua SMS'));
+    $('#send-zalo').onclick = () => {
+      track('gui-zalo', 'Gửi đơn qua Zalo');
       copy(text).then(() => {
         toast('Đã sao chép đơn – mở Zalo và dán vào tin nhắn nhé!');
         setTimeout(() => window.open(`https://zalo.me/${SHOP.zalo}`, '_blank', 'noopener'), 600);
       });
+    };
     $('#new-order').onclick = () => {
       closeModal($('#cart-modal'));
       document.getElementById('thuc-don').scrollIntoView({ behavior: 'smooth' });
@@ -650,6 +668,12 @@
     }
   });
 
+  // Đếm lượt bấm gọi quán (mọi nút 📞 trên trang)
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('a[href^="tel:"]')) track('bam-goi-quan', 'Bấm gọi quán');
+    else if (e.target.closest('a[href*="zalo.me"]')) track('bam-zalo', 'Bấm nhắn Zalo');
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const open = $$('.modal').filter((m) => !m.hidden).pop();
@@ -703,5 +727,6 @@
   renderTabs();
   renderMenu();
   watchGroups();
+  initAnalytics();
   syncCartUI();
 })();
