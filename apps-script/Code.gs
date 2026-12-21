@@ -156,7 +156,8 @@ function shipSettings_() {
   return { base: num(0), baseKm: num(1), perKm: num(2), farKm: num(3), origin: String(v[4][0]).trim() || SHIP_DEFAULTS[4][1] };
 }
 
-/** Đo đường từ quán tới địa chỉ khách → { text, mapUrl }. Không bao giờ ném lỗi. */
+/** Đo đường từ quán tới địa chỉ khách → { text, totalText, mapUrl }. Không bao giờ ném lỗi.
+ *  totalText = tiền món + ship; không có khi chưa đo được đường. */
 function quoteShip_(address, total) {
   let mapUrl = '';
   try {
@@ -175,14 +176,17 @@ function quoteShip_(address, total) {
     const kmText = String(km).replace('.', ',') + 'km';
     const free = total >= FREE_SHIP_MIN && km <= FREE_SHIP_KM;
     const fee = Math.ceil((cfg.base + Math.max(0, km - cfg.baseKm) * cfg.perKm) / 1000 - 1e-6) * 1000;
-    const lines = [free ? '🎁 FREESHIP (' + kmText + ')' : '🛵 Báo khách ~' + money_(fee / 1000) + ' (' + kmText + ')'];
+    const lines = [free ? '🎁 FREESHIP (' + kmText + ')' : '🛵 Phí ship ~' + money_(fee / 1000) + ' (' + kmText + ')'];
+    const totalText = free
+      ? money_(total / 1000) + ' (đã freeship)'
+      : '~' + money_((total + fee) / 1000) + ' (món ' + money_(total / 1000) + ' + ship ' + money_(fee / 1000) + ')';
 
     // Địa chỉ mơ hồ: Google chỉ khớp một phần, hoặc chỉ hiểu tới cấp phường/quận
     const wp = (res.geocoded_waypoints || [])[1] || {};
     const coarse = (wp.types || []).some(function (t) { return /^(political|locality|sublocality|administrative_area)/.test(t); });
     if (wp.partial_match || coarse || km > cfg.farKm) lines.push('⚠️ Hỏi lại địa chỉ, có thể đo chưa đúng');
     lines.push('📍 ' + leg.end_address);
-    return { text: lines.join('\n'), mapUrl: mapUrl };
+    return { text: lines.join('\n'), totalText: totalText, mapUrl: mapUrl };
   } catch (err) {
     console.error(err);
     return { text: '⚠️ Chưa đo được đường, bấm Bản đồ để xem', mapUrl: mapUrl };
@@ -190,7 +194,7 @@ function quoteShip_(address, total) {
 }
 
 function writeQuote_(sh, row, quote) {
-  sh.getRange(row, COL.ship).setValue(quote.text);
+  sh.getRange(row, COL.ship).setValue((quote.totalText ? '💰 TỔNG THU ' + quote.totalText + '\n' : '') + quote.text);
   const cell = sh.getRange(row, COL.map);
   if (!quote.mapUrl) { cell.clearContent(); return; }
   cell.setRichTextValue(SpreadsheetApp.newRichTextValue().setText('🗺️ Xem đường').setLinkUrl(quote.mapUrl).build());
@@ -266,7 +270,11 @@ function sendMail_(o, items, quote) {
     (quote.mapUrl ? ' · <a href="' + esc(quote.mapUrl) + '">Xem đường</a>' : '') + '</p>' +
     '<div style="background:#fff8ea;border:1px dashed #ecd8b6;border-radius:10px;padding:10px 14px">' +
     items.map(esc).join('<br>') +
-    '<hr style="border:0;border-top:1px dashed #ecd8b6"><b>Tạm tính: ' + money_(Number(o.total)) + '</b></div>' +
+    '<hr style="border:0;border-top:1px dashed #ecd8b6">Tiền món: <b>' + money_(Number(o.total)) + '</b>' +
+    (quote.totalText
+      ? '<br><b style="color:#a8231c;font-size:17px">💰 Tổng thu khách: ' + esc(quote.totalText) + '</b>'
+      : o.method === 'ship' ? '<br><b>Chưa gồm phí ship</b>' : '<br><b>💰 Tổng thu khách: ' + money_(Number(o.total)) + '</b>') +
+    '</div>' +
     (o.note ? '<p>📝 <b>Ghi chú:</b> ' + esc(o.note) + '</p>' : '') +
     '<p><a href="tel:' + esc(o.phone) + '" style="background:#4f7d32;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none">📞 Gọi khách</a> ' +
     '&nbsp;<a href="' + url + '">Mở bảng đơn hàng</a></p></div>';

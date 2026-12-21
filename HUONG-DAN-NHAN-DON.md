@@ -46,9 +46,9 @@ rồi đẩy lên GitHub (hoặc gửi link cho người làm web).
 
 ## Phí ship tự tính
 
-Cột **Ship** của mỗi đơn giao sẽ hiện một trong các dạng:
+Dòng đầu cột **Ship** là `💰 TỔNG THU`: số tiền khách phải trả, đã gồm tiền món và ship. Bên dưới là phí ship:
 - `🎁 FREESHIP (2,4km)`: đơn từ 100k và trong 3km.
-- `🛵 Báo khách ~35.000đ (4,1km)`: đọc luôn số này cho khách.
+- `🛵 Phí ship ~35.000đ (4,1km)`: chỉ riêng tiền ship, chưa gồm tiền món.
 - `⚠️ Hỏi lại địa chỉ…`: Google không chắc địa chỉ. So dòng 📍 với địa chỉ khách ghi, hoặc bấm **🗺️ Xem đường**.
 
 **Khách ghi sai địa chỉ?** Sửa ngay ô **Địa chỉ** trong bảng, vài giây sau phí ship tự tính lại.
