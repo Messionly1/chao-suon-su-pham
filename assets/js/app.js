@@ -140,6 +140,13 @@
     saveCart();
   }
 
+  function clearCart() {
+    if (!cart.length || !confirm('Xoá hết các món đã chọn trong giỏ?')) return;
+    cart = [];
+    saveCart();
+    toast('Đã xoá hết món trong giỏ');
+  }
+
   function bump() {
     $$('.cart-btn, .floating-cart').forEach((b) => {
       b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
@@ -378,7 +385,12 @@
       return;
     }
     btnNext.disabled = !win.ok;
-    list.innerHTML = `<ul class="cart">${cart
+    list.innerHTML = `
+      <div class="cart__head">
+        <span>Đã chọn <b>${countAll()}</b> phần</span>
+        <button type="button" class="cart__clear" data-clear-cart>🗑️ Xoá tất cả</button>
+      </div>
+      <ul class="cart">${cart
       .map((l) => {
         const item = findItem(l.id);
         const o = findOpt(item, l.opt);
@@ -389,7 +401,10 @@
             <div class="cart__info">
               <b>${esc(item.name)}</b>
               ${o ? `<small>${esc(item.optionLabel || '')}: ${esc(o.label)}</small>` : ''}
-              <span class="cart__price">${money(priceOf(item, l.opt))}</span>
+              <span class="cart__meta">
+                <span class="cart__price">${money(priceOf(item, l.opt))}</span>
+                <button type="button" class="cart__remove" data-line-remove="${key}" aria-label="Xoá ${esc(item.name)}${o ? ' (' + esc(o.label) + ')' : ''}">Xoá</button>
+              </span>
             </div>
             <div class="qty">
               <button type="button" data-line-dec="${key}" aria-label="Bớt 1">−</button>
@@ -682,6 +697,10 @@
       const l = cart.find((x) => lineKey(x.id, x.opt) === t.dataset.lineInc); setQty(t.dataset.lineInc, l.qty + 1);
     } else if (t.matches('[data-line-dec]')) {
       const l = cart.find((x) => lineKey(x.id, x.opt) === t.dataset.lineDec); setQty(t.dataset.lineDec, l.qty - 1);
+    } else if (t.matches('[data-line-remove]')) {
+      setQty(t.dataset.lineRemove, 0);
+    } else if (t.matches('[data-clear-cart]')) {
+      clearCart();
     } else if (t.matches('[data-open-cart]')) {
       openCart();
     } else if (t.matches('[data-close]')) {
