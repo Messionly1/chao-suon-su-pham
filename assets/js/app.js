@@ -570,6 +570,30 @@
     return m ? `<p class="send-status ${m[0]}" id="send-status" role="status">${m[1]}</p>` : '<span id="send-status" hidden></span>';
   }
 
+  function payHTML(o) {
+    const b = SHOP.bank;
+    if (!b?.account) return '';
+    const row = (label, value) =>
+      `<div class="pay__row"><span>${label}</span><b>${esc(value)}</b><button type="button" class="link" data-copy="${esc(value)}" aria-label="Sao chép ${label.toLowerCase()}">Sao chép</button></div>`;
+    return `
+        <section class="pay" id="pay">
+          <p class="pay__title">💳 Chuyển khoản cho quán</p>
+          <p class="pay__when">${
+            o.method === 'ship'
+              ? 'Gọi quán xác nhận và nghe báo <b>tổng tiền gồm phí ship</b> rồi hãy chuyển nhé.'
+              : `Gọi quán xác nhận xong rồi hãy chuyển nhé. Tổng tiền: <b>${money(o.total)}</b>`
+          }</p>
+          <img class="pay__qr" src="${esc(b.qr)}" width="220" height="220" alt="Mã QR chuyển khoản ${esc(b.name)}, số tài khoản ${esc(b.account)}" />
+          <a class="btn btn--ghost btn--sm" href="${esc(b.qr)}" download="qr-chao-suon-su-pham.png">⬇️ Lưu ảnh QR</a>
+          <p class="hint">Đang dùng chính điện thoại này? Lưu ảnh QR rồi mở app ngân hàng, chọn quét mã từ thư viện ảnh.</p>
+          <div class="pay__info">
+            <div class="pay__row"><span>Ngân hàng</span><b>${esc(b.name)}</b></div>
+            ${row('Số TK', b.account)}
+            ${row('Nội dung', 'Don ' + o.code)}
+          </div>
+        </section>`;
+  }
+
   function renderConfirm(o) {
     const text = orderText(o);
     const panel = $('#confirm-panel');
@@ -581,19 +605,21 @@
         ${sendStatusHTML(o)}
 
         <div class="callbox">
-          <p class="callbox__title">📢 Bước cuối: vui lòng <b>gọi cho quán</b> để xác nhận đơn</p>
+          <p class="callbox__title">📢 Bước cuối: <b>gọi quán</b> để xác nhận</p>
           ${
             o.method === 'ship'
-              ? `<p>Khi gọi, bạn đọc <b>mã đơn</b> và địa chỉ. Quán sẽ xem <b>khoảng cách từ quán đến chỗ bạn</b> để báo <b>phí ship</b> phù hợp:</p>
+              ? `<p>Bạn đọc <b>mã đơn</b> và địa chỉ, quán sẽ báo <b>phí ship</b> theo khoảng cách:</p>
                  <ul class="callbox__flow">
-                   <li><span>👍</span><div><b>Đồng ý phí ship</b> → quán nấu và giao tận nơi cho bạn.</div></li>
-                   <li><span>🏠</span><div><b>Không đồng ý</b> → bạn có thể ghé quán lấy món, không mất phí ship.</div></li>
+                   <li><span>👍</span><div><b>Đồng ý</b> → quán nấu và giao tận nơi.</div></li>
+                   <li><span>🏠</span><div><b>Không đồng ý</b> → ghé quán lấy, khỏi mất ship.</div></li>
                  </ul>`
               : `<p>Gọi để quán chuẩn bị trước – bạn đến là có món nóng ngay, không phải chờ.</p>`
           }
           <a class="btn btn--call" href="tel:${SHOP.phone}">📞 Gọi ${SHOP.phoneDisplay}</a>
+          ${SHOP.bank?.account ? '<button class="btn btn--light btn--block callbox__qr" type="button" id="go-pay">💳 Chuyển khoản: xem mã QR ↓</button>' : ''}
           <p class="callbox__note">Quán chỉ bắt đầu nấu <b>sau khi bạn gọi xác nhận</b>.</p>
         </div>
+${payHTML(o)}
 
         <p class="confirm__alt">Không tiện gọi? Gửi đơn qua tin nhắn:</p>
         <div class="btn-row btn-row--wrap">
@@ -620,6 +646,10 @@
         <button class="btn btn--light btn--block" type="button" id="new-order">🍲 Đặt thêm đơn mới</button>
       </div>`;
 
+    $('#go-pay')?.addEventListener('click', () => $('#pay').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    $$('[data-copy]', panel).forEach((b) => {
+      b.onclick = () => copy(b.dataset.copy).then(() => toast('Đã sao chép: ' + b.dataset.copy));
+    });
     $('#copy-order').onclick = () => copy(text).then(() => toast('Đã sao chép đơn hàng'));
     $('#send-sms').addEventListener('click', () => track('gui-sms', 'Gửi đơn qua SMS'));
     // Là link thật (không mở bằng hẹn giờ) để Safari trên iPhone không chặn.

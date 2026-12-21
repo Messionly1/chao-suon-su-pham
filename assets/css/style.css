@@ -458,7 +458,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Confirm */
 .confirm { text-align: center; }
 .confirm__ok {
-  width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; background: var(--green); color: #fff; font-size: 2rem;
+  width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 50%; background: var(--green); color: #fff; font-size: 1.5rem;
   display: grid; place-items: center; animation: pop .4s ease;
 }
 @keyframes pop { 0% { transform: scale(.3); } 70% { transform: scale(1.1); } }
@@ -481,6 +481,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .receipt dd { margin: 0; font-weight: 600; word-break: break-word; }
 .receipt__items { list-style: none; padding: 10px 0; margin: 0 0 8px; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); display: grid; gap: 6px; font-size: .9rem; }
 .receipt__items li { display: flex; justify-content: space-between; gap: 10px; }
+
+/* Chuyển khoản */
+.callbox__qr { margin-top: 10px; }
+.pay { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; margin-bottom: 16px; }
+.pay__title { font-weight: 700; font-size: 1.05rem; color: var(--red); margin: 0 0 4px; }
+.pay__when { font-size: .9rem; margin: 0 0 12px; }
+.pay__qr { display: block; width: 220px; height: 220px; margin: 0 auto 12px; background: #fff; border-radius: 12px; }
+.pay .hint { margin: 10px 0 12px; }
+.pay__info { border-top: 1px dashed var(--line); padding-top: 6px; text-align: left; }
+.pay__row { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: .9rem; }
+.pay__row span { color: var(--brown-2); }
+.pay__row span { white-space: nowrap; }
+.pay__row b { margin-left: auto; word-break: break-all; }
+.pay__row .link { flex: none; padding: 8px 0; }
 
 /* Toast */
 .toast {

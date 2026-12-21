@@ -18,6 +18,9 @@ const SHOP = {
   // và giờ nhận khách chọn phải cách lúc đặt ít nhất bao nhiêu phút (để kịp nấu).
   lastOrderBeforeClose: 30,
   minLeadMinutes: 30,
+  // Chuyển khoản: hiện mã QR ở màn hình cuối sau khi khách đặt món.
+  // Đổi tài khoản thì phải thay CẢ ảnh QR lẫn số tài khoản. Để account: '' = ẩn phần này.
+  bank: { name: 'MB Bank', account: 'MB969004054776', qr: 'assets/img/qr-thanh-toan.png' },
   // Link "Ứng dụng web" của Google Apps Script (xem HUONG-DAN-NHAN-DON.md).
   // Để trống '' = tắt gửi đơn tự động (khách chỉ gọi / nhắn Zalo / SMS).
   // Đếm lượt truy cập (GoatCounter): tên mã đã đăng ký, ví dụ 'chaosuonsupham'
