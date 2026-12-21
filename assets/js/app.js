@@ -533,7 +533,7 @@
     track('dat-mon-thanh-cong', 'Đặt món thành công');
   }
 
-  /* Gửi đơn tự động về Google Sheets + Gmail của quán */
+  /* Gửi đơn tự động về Google Sheets + Zalo của quán */
   async function sendOrder(o, honeypot = '') {
     if (!SHOP.orderEndpoint) return;
     setSent(o, 'sending');

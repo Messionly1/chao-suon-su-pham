@@ -4,12 +4,18 @@
  * Mỗi đơn khách bấm "Hoàn tất đơn" trên web sẽ:
  *   1. Ghi thành 1 dòng trong trang tính "Đơn hàng"
  *   2. Tự đo quãng đường từ quán tới khách và gợi ý phí ship (Google Maps)
- *   3. Gửi email báo đơn mới
+ *   3. Nhắn Zalo báo đơn mới qua Zalo Bot (Zalo lỗi / chưa kết nối thì gửi email thay thế)
  *
  * Cách cài: xem file HUONG-DAN-NHAN-DON.md trong cùng repo.
  */
 
-// Email nhận thông báo đơn mới. Để trống '' = gửi về Gmail của chính tài khoản
+// Mã bí mật (Bot Token) của Zalo Bot KHÔNG ghi vào file này vì repo đang công khai.
+// Dán nó ở Apps Script: Cài đặt dự án (⚙️) → Thuộc tính tập lệnh → ZALO_BOT_TOKEN.
+// Người nhận do hàm ketNoiZalo tự lưu vào thuộc tính ZALO_CHAT_IDS.
+const ZALO_API = 'https://bot-api.zaloplatforms.com/bot';
+const ZALO_MAX = 2000; // Zalo giới hạn 2000 ký tự mỗi tin
+
+// Email dự phòng, chỉ dùng khi không nhắn được Zalo. Để trống '' = gửi về Gmail của chính tài khoản
 // đang cài script này. Muốn gửi cho nhiều người: 'a@gmail.com,b@gmail.com'
 const NOTIFY_EMAIL = '';
 
@@ -36,16 +42,60 @@ const SHIP_DEFAULTS = [
 // một trong các bộ này thì tự đổi sang giá mới. Quán đã tự sửa số khác thì giữ nguyên.
 const OLD_SHIP_PRICES = ['20000,2,7000', '13000,2,4500', '10000,1,4500'];
 
-/** Chạy hàm này 1 lần (nút ▶ Chạy) để cấp quyền + tạo bảng + gửi email thử. */
+/** Chạy hàm này 1 lần (nút ▶ Chạy) để cấp quyền + tạo bảng + gửi tin thử. */
 function setup() {
   getSheet_();
   shipSettings_();
+  const url = SpreadsheetApp.getActiveSpreadsheet().getUrl();
+  if (sendZalo_('✅ Đã kết nối nhận đơn – Cháo Sườn Sư Phạm\nTừ giờ mỗi đơn đặt trên website sẽ báo về đây.\n📋 Bảng đơn: ' + url)) {
+    console.log('Đã gửi tin thử qua Zalo.');
+    return;
+  }
+  console.log('Chưa gửi được Zalo, đã gửi email thay thế. Kiểm tra ZALO_BOT_TOKEN rồi chạy ketNoiZalo.');
   MailApp.sendEmail({
     to: notifyTo_(),
     subject: '✅ Đã kết nối nhận đơn – Cháo Sườn Sư Phạm',
-    htmlBody: 'Từ giờ mỗi đơn đặt trên website sẽ được ghi vào bảng tính và báo về email này.<br>' +
-      '<a href="' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '">Mở bảng đơn hàng</a>',
+    htmlBody: 'Đơn trên website sẽ được ghi vào bảng tính. Zalo Bot chưa kết nối nên tạm báo đơn về email này.<br>' +
+      '<a href="' + url + '">Mở bảng đơn hàng</a>',
   });
+}
+
+/**
+ * Thêm người nhận đơn qua Zalo: bấm ▶ Chạy, rồi dùng Zalo của người đó nhắn
+ * "ket noi" cho bot trong vòng 2 phút. Chạy lại để thêm người khác.
+ */
+function ketNoiZalo() {
+  const end = Date.now() + 120000;
+  console.log('Đang chờ… Hãy nhắn "ket noi" cho bot trên Zalo.');
+  while (Date.now() < end) {
+    const res = zaloCall_('getUpdates', { timeout: '20' });
+    if (!res.ok) {
+      const code = Number(res.error_code);
+      if (code === 401 || code === 404) throw new Error('ZALO_BOT_TOKEN sai hoặc đã hết hạn, hãy dán lại.');
+      if (code !== 408) console.warn('Zalo báo: ' + JSON.stringify(res)); // 408 = chưa có tin nhắn mới
+      Utilities.sleep(1000);
+      continue;
+    }
+    const msg = [].concat(res.result || []).map(function (u) { return u.message; })
+      .filter(function (m) { return m && m.chat && isPairText_(m.text); })[0];
+    if (!msg) { Utilities.sleep(500); continue; }
+
+    const ids = zaloChatIds_();
+    const id = String(msg.chat.id);
+    if (ids.indexOf(id) < 0) ids.push(id);
+    PropertiesService.getScriptProperties().setProperty('ZALO_CHAT_IDS', ids.join(','));
+    const hello = zaloCall_('sendMessage', { chat_id: id, text: '✅ Đã kết nối! Đơn mới của Cháo Sườn Sư Phạm sẽ báo về đây.' });
+    console.log('Đã kết nối với: ' + ((msg.from && msg.from.display_name) || id) + '. Tổng số nơi nhận: ' + ids.length +
+      (hello.ok ? '' : '. Nhưng gửi tin thử bị lỗi: ' + JSON.stringify(hello)));
+    return;
+  }
+  throw new Error('Hết 2 phút chưa thấy tin "ket noi". Bấm Chạy lại rồi nhắn bot ngay sau đó.');
+}
+
+/** Xoá hết người nhận Zalo (đổi điện thoại, kết nối nhầm người…). Sau đó chạy lại ketNoiZalo. */
+function xoaNguoiNhanZalo() {
+  PropertiesService.getScriptProperties().deleteProperty('ZALO_CHAT_IDS');
+  console.log('Đã xoá. Chạy ketNoiZalo để kết nối lại.');
 }
 
 /** Website gửi đơn tới đây. */
@@ -100,7 +150,8 @@ function doPost(e) {
       try { writeQuote_(sh, row, quote); } catch (err) { console.error(err); }
     }
 
-    sendMail_(o, items, quote);
+    // Đơn đã nằm trong bảng: báo tin có lỗi cũng không bắt khách gửi lại
+    try { notify_(o, items, quote); } catch (err) { console.error(err); }
     return json_({ ok: true, code: o.code });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -254,6 +305,89 @@ function validate_(o) {
   if (!Array.isArray(o.items) || !o.items.length) return 'Đơn trống';
   if (o.method === 'ship' && !o.address) return 'Thiếu địa chỉ';
   return '';
+}
+
+/* ---------------- Báo đơn mới ---------------- */
+
+/** Nhắn Zalo trước; không nhắn được cho ai thì gửi email để không sót đơn. */
+function notify_(o, items, quote) {
+  if (!sendZalo_(orderText_(o, items, quote))) sendMail_(o, items, quote);
+}
+
+/** Nội dung tin Zalo. Đơn quá dài thì cắt bớt phần món, giữ nguyên SĐT, địa chỉ, tổng tiền. */
+function orderText_(o, items, quote) {
+  const ship = o.method === 'ship';
+  const head = [
+    '🔔 ĐƠN MỚI ' + clean_(o.code, 20),
+    '👤 ' + clean_(o.name, 80),
+    '📞 ' + clean_(o.phone, 15),
+    ship ? '🛵 Giao: ' + clean_(o.address, 300) : '🏠 Tự đến quán lấy',
+    '⏰ ' + clean_(o.time, 60),
+  ];
+  if (o.note) head.push('📝 ' + clean_(o.note, 500));
+  const tail = ['Tiền món: ' + money_(Number(o.total))];
+  if (ship) tail.push(quote.text);
+  tail.push(quote.totalText ? '💰 TỔNG THU: ' + quote.totalText
+    : ship ? '💰 Chưa gồm phí ship' : '💰 TỔNG THU: ' + money_(Number(o.total)));
+  tail.push('📋 Bảng đơn: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+
+  const top = head.join('\n') + '\n\n🍲 Món:\n';
+  const bottom = '\n\n' + tail.join('\n');
+  const more = '\n… xem đủ món trong bảng đơn';
+  let list = items.join('\n');
+  const room = ZALO_MAX - top.length - bottom.length;
+  if (list.length > room) {
+    list = list.slice(0, Math.max(0, room - more.length));
+    list = list.slice(0, Math.max(0, list.lastIndexOf('\n'))) + more; // không cắt ngang tên món
+  }
+  return (top + list + bottom).slice(0, ZALO_MAX);
+}
+
+/** Gửi tới mọi người đã kết nối. Trả về true nếu ít nhất 1 người nhận được. Không ném lỗi. */
+function sendZalo_(text) {
+  let sent = false;
+  zaloChatIds_().forEach(function (id) {
+    try {
+      const res = zaloCall_('sendMessage', { chat_id: id, text: text });
+      if (res.ok) sent = true;
+      else console.error('Zalo không gửi được: ' + JSON.stringify(res));
+    } catch (err) {
+      console.error(hideToken_(err));
+    }
+  });
+  return sent;
+}
+
+function zaloCall_(method, body) {
+  const token = zaloToken_();
+  if (!token) throw new Error('Chưa có ZALO_BOT_TOKEN trong Thuộc tính tập lệnh.');
+  let res;
+  try {
+    res = UrlFetchApp.fetch(ZALO_API + token + '/' + method, {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true,
+    });
+  } catch (err) {
+    throw new Error(hideToken_(err));
+  }
+  try {
+    const data = JSON.parse(res.getContentText());
+    if (!data.ok && !data.error_code) data.error_code = res.getResponseCode();
+    return data;
+  } catch (err) {
+    return { ok: false, error_code: res.getResponseCode(), description: 'Zalo trả về dữ liệu lạ' };
+  }
+}
+
+function zaloToken_() { return (PropertiesService.getScriptProperties().getProperty('ZALO_BOT_TOKEN') || '').trim(); }
+function zaloChatIds_() {
+  return (PropertiesService.getScriptProperties().getProperty('ZALO_CHAT_IDS') || '').split(',')
+    .map(function (s) { return s.trim(); }).filter(String);
+}
+// Lỗi mạng của Google có kèm cả link gọi → che token trước khi ghi nhật ký
+function hideToken_(err) { const t = zaloToken_(); return t ? String(err).split(t).join('***') : String(err); }
+// Chấp nhận "kết nối", "Ket noi", "KẾT NỐI"…
+function isPairText_(t) {
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() === 'ket noi';
 }
 
 function sendMail_(o, items, quote) {
