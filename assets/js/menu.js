@@ -27,7 +27,7 @@ const SHOP = {
   // Đếm lượt truy cập (GoatCounter): tên mã đã đăng ký, ví dụ 'chaosuonsupham'
   // → xem số liệu tại https://chaosuonsupham.goatcounter.com. Để trống '' = tắt.
   goatcounter: 'chaosuonsupham',
-  orderEndpoint: 'https://script.google.com/macros/s/AKfycbyt-wlxeoceSyMboSjysTcXH2MQtktPAzO8KcJdWeFfUde5OIzqBF_zhHIsqXrJNojKLw/exec',
+  orderEndpoint: 'https://script.google.com/macros/s/AKfycbyiwwaHEMnuSwrNXxwXrX4GdjslZILCvcKh3lPpqLsE6cOVk-q_gD5UpD_y7d6cx82TAQ/exec',
 };
 
 const CATEGORIES = [
