@@ -4,7 +4,9 @@ Khi khách bấm **"Hoàn tất đơn"** trên web, đơn sẽ tự:
 1. Ghi thành 1 dòng trong bảng Google Sheets (có cột **Trạng thái** để đánh dấu Mới / Đã gọi / Đang giao / Xong / Huỷ).
 2. Gửi email **"🍲 Đơn mới CSP-xxxx – 120.000đ – Tên khách"** về Gmail (bật thông báo app Gmail trên điện thoại để nhận ngay).
 
-Bước khách gọi xác nhận và quán báo phí ship vẫn giữ nguyên.
+3. Tự đo quãng đường từ quán tới khách và **gợi ý phí ship** ở cột **Ship** (có cả trong email).
+
+Khách vẫn gọi xác nhận như cũ; quán nhìn cột Ship để báo phí.
 
 ---
 
@@ -39,6 +41,27 @@ Mở `assets/js/menu.js`, dán link vào dòng:
 orderEndpoint: 'https://script.google.com/macros/s/AKfy.../exec',
 ```
 rồi đẩy lên GitHub (hoặc gửi link cho người làm web).
+
+---
+
+## Phí ship tự tính
+
+Cột **Ship** của mỗi đơn giao sẽ hiện một trong các dạng:
+- `🎁 FREESHIP (2,4km)`: đơn từ 100k và trong 3km.
+- `🛵 Báo khách ~35.000đ (4,1km)`: đọc luôn số này cho khách.
+- `⚠️ Hỏi lại địa chỉ…`: Google không chắc địa chỉ. So dòng 📍 với địa chỉ khách ghi, hoặc bấm **🗺️ Xem đường**.
+
+**Khách ghi sai địa chỉ?** Sửa ngay ô **Địa chỉ** trong bảng, vài giây sau phí ship tự tính lại.
+
+**Đổi giá ship?** Mở trang **"Giá ship"** (tab phía dưới bảng) và sửa số. Đơn mới sẽ tính theo giá mới. Giá ban đầu: 20.000đ cho 2km đầu, mỗi km sau 7.000đ.
+
+Đây là giá **ước tính**, không phải giá trực tiếp từ Grab/Ahamove: giờ cao điểm hoặc trời mưa app có thể lấy cao hơn.
+
+**Đang dùng bản cũ, muốn cập nhật?**
+1. Nếu đã điền `NOTIFY_EMAIL`, ghi lại email đó.
+2. Mở bảng → **Tiện ích mở rộng → Apps Script**, thay toàn bộ mã bằng [`Code.gs`](apps-script/Code.gs) mới, điền lại `NOTIFY_EMAIL`, rồi **Lưu**.
+3. Chọn hàm `setup` → **▶ Chạy** (cho phép nếu Google hỏi). Bảng sẽ có thêm trang "Giá ship".
+4. **Triển khai → Quản lý triển khai → ✏️ → Phiên bản mới → Triển khai** (link giữ nguyên, không phải sửa web).
 
 ---
 

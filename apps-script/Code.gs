@@ -3,7 +3,8 @@
  * ------------------------------------------------------------
  * Mỗi đơn khách bấm "Hoàn tất đơn" trên web sẽ:
  *   1. Ghi thành 1 dòng trong trang tính "Đơn hàng"
- *   2. Gửi email báo đơn mới
+ *   2. Tự đo quãng đường từ quán tới khách và gợi ý phí ship (Google Maps)
+ *   3. Gửi email báo đơn mới
  *
  * Cách cài: xem file HUONG-DAN-NHAN-DON.md trong cùng repo.
  */
@@ -15,13 +16,30 @@ const NOTIFY_EMAIL = '';
 const SHEET_NAME = 'Đơn hàng';
 const HEADERS = [
   'Thời gian đặt', 'Mã đơn', 'Trạng thái', 'Tên khách', 'SĐT', 'Hình thức',
-  'Địa chỉ', 'Giờ muốn nhận', 'Món', 'Tạm tính', 'Ship', 'Ghi chú',
+  'Địa chỉ', 'Giờ muốn nhận', 'Món', 'Tạm tính', 'Ship', 'Ghi chú', 'Bản đồ',
 ];
+const COL = { method: 6, address: 7, total: 10, ship: 11, map: 13 };
 const STATUSES = ['🆕 Mới', '📞 Đã gọi xác nhận', '🛵 Đang giao', '✅ Xong', '❌ Huỷ'];
+
+// Ưu đãi freeship – phải khớp freeShipMin / freeShipKm trong assets/js/menu.js
+const FREE_SHIP_MIN = 100000; // đồng
+const FREE_SHIP_KM = 3;
+
+// Bảng giá ship nằm ở trang tính này để quán tự sửa, không cần đụng vào code.
+// Các số dưới đây chỉ là giá trị ban đầu khi tạo trang.
+const SHIP_SHEET = 'Giá ship';
+const SHIP_DEFAULTS = [
+  ['Giá những km đầu (đồng)', 20000],
+  ['Số km đầu tính theo giá trên', 2],
+  ['Mỗi km tiếp theo (đồng)', 7000],
+  ['Xa hơn bao nhiêu km thì nhắc kiểm tra lại', 12],
+  ['Địa chỉ quán', 'Ngõ 199 Trần Quốc Hoàn, Cầu Giấy, Hà Nội'],
+];
 
 /** Chạy hàm này 1 lần (nút ▶ Chạy) để cấp quyền + tạo bảng + gửi email thử. */
 function setup() {
   getSheet_();
+  shipSettings_();
   MailApp.sendEmail({
     to: notifyTo_(),
     subject: '✅ Đã kết nối nhận đơn – Cháo Sườn Sư Phạm',
@@ -47,10 +65,6 @@ function doPost(e) {
       return Number(l.qty) + ' x ' + clean_(l.name, 80) + (l.opt ? ' (' + clean_(l.opt, 40) + ')' : '') +
         ' = ' + money_(Number(l.price) * Number(l.qty));
     });
-    const ship = o.method === 'ship'
-      ? (o.freeShip ? 'FREESHIP nếu ≤ ' + Number(o.freeShipKm) + 'km' : 'Quán báo phí ship')
-      : 'Tự đến lấy';
-
     const sh = getSheet_();
     // Chống ghi trùng: khách bấm "Thử gửi lại" khi lần trước thực ra đã tới nơi
     const code = clean_(o.code, 20);
@@ -69,7 +83,7 @@ function doPost(e) {
       safe_(clean_(o.time, 60)),
       items.join('\n'),
       Number(o.total) * 1000,
-      ship,
+      o.method === 'ship' ? 'Quán báo phí ship' : 'Tự đến lấy', // tính lại ngay bên dưới
       safe_(clean_(o.note, 500)),
     ]);
     const row = sh.getLastRow();
@@ -77,7 +91,14 @@ function doPost(e) {
     sh.getRange(row, 3).setDataValidation(statusRule_()); // ô Trạng thái luôn có danh sách chọn
     sh.getRange(row, 1, 1, HEADERS.length).setVerticalAlignment('top').setWrap(true);
 
-    sendMail_(o, items, ship);
+    // Đơn đã ghi xong mới tính ship: Google Maps có lỗi cũng không mất đơn
+    let quote = { text: 'Tự đến lấy', mapUrl: '' };
+    if (o.method === 'ship') {
+      quote = quoteShip_(clean_(o.address, 300), Number(o.total) * 1000);
+      try { writeQuote_(sh, row, quote); } catch (err) { console.error(err); }
+    }
+
+    sendMail_(o, items, quote);
     return json_({ ok: true, code: o.code });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -91,6 +112,90 @@ function doGet() {
   return json_({ ok: true, message: 'Cháo Sườn Sư Phạm – nhận đơn đang hoạt động' });
 }
 
+/**
+ * Tự chạy khi sửa bảng bằng tay: đổi Địa chỉ / Hình thức / Tạm tính của đơn nào
+ * thì tính lại phí ship của đơn đó. Dùng được cả trên app Google Sheets điện thoại.
+ */
+function onEdit(e) {
+  if (!e || !e.range) return;
+  const sh = e.range.getSheet();
+  if (sh.getName() !== SHEET_NAME) return;
+  const c1 = e.range.getColumn(), c2 = e.range.getLastColumn();
+  const hit = [COL.method, COL.address, COL.total].some(function (c) { return c >= c1 && c <= c2; });
+  if (!hit) return;
+  const first = Math.max(2, e.range.getRow());
+  const last = Math.min(e.range.getLastRow(), first + 9); // tối đa 10 đơn mỗi lần
+  for (let row = first; row <= last; row++) {
+    const v = sh.getRange(row, 1, 1, HEADERS.length).getValues()[0];
+    const address = String(v[COL.address - 1]).trim();
+    if (!v[1]) continue; // dòng không có mã đơn
+    if (!/giao/i.test(v[COL.method - 1])) writeQuote_(sh, row, { text: 'Tự đến lấy', mapUrl: '' });
+    else if (address) writeQuote_(sh, row, quoteShip_(address, Number(v[COL.total - 1]) || 0));
+  }
+}
+
+/* ---------------- Phí ship ---------------- */
+
+/** Đọc trang "Giá ship"; chưa có thì tạo với giá ban đầu. */
+function shipSettings_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHIP_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(SHIP_SHEET, ss.getSheets().length);
+    sh.getRange(1, 1, 1, 2).setValues([['Cài đặt phí ship', 'Sửa số ở cột này']])
+      .setFontWeight('bold').setBackground('#a8231c').setFontColor('#ffffff');
+    sh.getRange(2, 1, SHIP_DEFAULTS.length, 2).setValues(SHIP_DEFAULTS);
+    sh.setColumnWidth(1, 300);
+    sh.setColumnWidth(2, 320);
+  }
+  const v = sh.getRange(2, 2, SHIP_DEFAULTS.length, 1).getValues();
+  const num = function (i) {
+    const x = v[i][0];
+    return typeof x === 'number' && x >= 0 ? x : SHIP_DEFAULTS[i][1]; // ô trống / gõ chữ → giá ban đầu
+  };
+  return { base: num(0), baseKm: num(1), perKm: num(2), farKm: num(3), origin: String(v[4][0]).trim() || SHIP_DEFAULTS[4][1] };
+}
+
+/** Đo đường từ quán tới địa chỉ khách → { text, mapUrl }. Không bao giờ ném lỗi. */
+function quoteShip_(address, total) {
+  let mapUrl = '';
+  try {
+    const cfg = shipSettings_();
+    const dest = /hà\s*nội|ha\s*noi|\bhn\b/i.test(address.normalize('NFC')) ? address : address + ', Hà Nội';
+    mapUrl = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(cfg.origin) +
+      '&destination=' + encodeURIComponent(dest);
+    const res = Maps.newDirectionFinder()
+      .setOrigin(cfg.origin).setDestination(dest)
+      .setMode(Maps.DirectionFinder.Mode.DRIVING).setAvoid(Maps.DirectionFinder.Avoid.HIGHWAYS)
+      .setLanguage('vi').setRegion('vn').getDirections();
+    const leg = res && res.routes && res.routes[0] && res.routes[0].legs[0];
+    if (!leg) return { text: '⚠️ Google không tìm thấy địa chỉ, bấm Bản đồ để xem', mapUrl: mapUrl };
+
+    const km = Math.round(leg.distance.value / 100) / 10;
+    const kmText = String(km).replace('.', ',') + 'km';
+    const free = total >= FREE_SHIP_MIN && km <= FREE_SHIP_KM;
+    const fee = Math.ceil((cfg.base + Math.max(0, km - cfg.baseKm) * cfg.perKm) / 1000 - 1e-6) * 1000;
+    const lines = [free ? '🎁 FREESHIP (' + kmText + ')' : '🛵 Báo khách ~' + money_(fee / 1000) + ' (' + kmText + ')'];
+
+    // Địa chỉ mơ hồ: Google chỉ khớp một phần, hoặc chỉ hiểu tới cấp phường/quận
+    const wp = (res.geocoded_waypoints || [])[1] || {};
+    const coarse = (wp.types || []).some(function (t) { return /^(political|locality|sublocality|administrative_area)/.test(t); });
+    if (wp.partial_match || coarse || km > cfg.farKm) lines.push('⚠️ Hỏi lại địa chỉ, có thể đo chưa đúng');
+    lines.push('📍 ' + leg.end_address);
+    return { text: lines.join('\n'), mapUrl: mapUrl };
+  } catch (err) {
+    console.error(err);
+    return { text: '⚠️ Chưa đo được đường, bấm Bản đồ để xem', mapUrl: mapUrl };
+  }
+}
+
+function writeQuote_(sh, row, quote) {
+  sh.getRange(row, COL.ship).setValue(quote.text);
+  const cell = sh.getRange(row, COL.map);
+  if (!quote.mapUrl) { cell.clearContent(); return; }
+  cell.setRichTextValue(SpreadsheetApp.newRichTextValue().setText('🗺️ Xem đường').setLinkUrl(quote.mapUrl).build());
+}
+
 /* ---------------- Hàm phụ ---------------- */
 
 function getSheet_() {
@@ -102,13 +207,13 @@ function getSheet_() {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length)
       .setFontWeight('bold').setBackground('#a8231c').setFontColor('#ffffff');
-    [150, 120, 150, 140, 110, 120, 240, 150, 280, 100, 150, 220]
+    [150, 120, 150, 140, 110, 120, 240, 150, 280, 100, 230, 220, 120]
       .forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
     sh.getRange('A:A').setNumberFormat('dd/MM HH:mm');
     // Cột Trạng thái: danh sách chọn
     sh.getRange(2, 3, 1000, 1).setDataValidation(statusRule_());
     // Tô màu theo trạng thái
-    const r = sh.getRange('A2:L');
+    const r = sh.getRange('A2:M');
     const rule = function (text, color) {
       return SpreadsheetApp.newConditionalFormatRule()
         .whenFormulaSatisfied('=$C2="' + text + '"').setBackground(color).setRanges([r]).build();
@@ -120,6 +225,13 @@ function getSheet_() {
     // Bỏ trang tính trống mặc định nếu có
     const s1 = ss.getSheetByName('Trang tính1') || ss.getSheetByName('Sheet1');
     if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
+  }
+  // Bảng tạo từ bản cũ chưa có cột Bản đồ → thêm vào cuối, không đụng các đơn cũ
+  const mapHead = sh.getRange(1, COL.map);
+  if (!mapHead.getValue()) {
+    mapHead.setValue(HEADERS[COL.map - 1]).setFontWeight('bold').setBackground('#a8231c').setFontColor('#ffffff');
+    sh.setColumnWidth(COL.map, 120);
+    sh.setColumnWidth(COL.ship, 230);
   }
   return sh;
 }
@@ -137,7 +249,7 @@ function validate_(o) {
   return '';
 }
 
-function sendMail_(o, items, ship) {
+function sendMail_(o, items, quote) {
   const url = SpreadsheetApp.getActiveSpreadsheet().getUrl();
   const esc = function (s) {
     return String(s || '').replace(/[&<>"]/g, function (c) {
@@ -150,7 +262,8 @@ function sendMail_(o, items, ship) {
     '<p style="margin:0 0 12px"><b>' + esc(o.name) + '</b> · <a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a></p>' +
     '<p style="margin:0">' + (o.method === 'ship' ? '🛵 <b>Giao tận nơi:</b> ' + esc(o.address) : '🏠 <b>Tự đến quán lấy</b>') + '</p>' +
     '<p style="margin:0">⏰ <b>Giờ nhận:</b> ' + esc(o.time) + '</p>' +
-    '<p style="margin:0 0 12px">🚚 <b>Ship:</b> ' + esc(ship) + '</p>' +
+    '<p style="margin:0 0 12px">🚚 <b>Ship:</b> ' + esc(quote.text).replace(/\n/g, '<br>') +
+    (quote.mapUrl ? ' · <a href="' + esc(quote.mapUrl) + '">Xem đường</a>' : '') + '</p>' +
     '<div style="background:#fff8ea;border:1px dashed #ecd8b6;border-radius:10px;padding:10px 14px">' +
     items.map(esc).join('<br>') +
     '<hr style="border:0;border-top:1px dashed #ecd8b6"><b>Tạm tính: ' + money_(Number(o.total)) + '</b></div>' +
