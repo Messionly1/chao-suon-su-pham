@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lobster&display=swap" rel="stylesheet" />
   <!-- Mỗi lần sửa CSS/JS: đổi số ?v= ở đây và ở cuối trang để điện thoại khách tải bản mới -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221e" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261221g" />
 </head>
 <body>
 
@@ -88,7 +88,7 @@
         </div>
         <div class="perk">
           <span class="perk__icon">🛵</span>
-          <div><h3>Freeship đơn từ <span data-fs-min>100k</span></h3><p>Miễn phí giao trong bán kính <span data-fs-km>3km</span>. Xa hơn, quán báo phí ship theo khoảng cách.</p></div>
+          <div><h3>Giao tận nơi</h3><p>Quán báo phí ship theo khoảng cách trước khi nấu, bạn đồng ý mới giao.</p></div>
         </div>
         <div class="perk">
           <span class="perk__icon">🏠</span>
@@ -109,7 +109,7 @@
         <div class="tabs" role="tablist" id="menu-tabs"></div>
         <div class="menu__grid" id="menu-grid"></div>
 
-        <p class="menu__note">🔥 Chè nóng / ❄️ lạnh bán theo mùa · Giá chưa gồm phí ship · 🛵 Freeship đơn từ <span data-fs-min>100k</span> (trong <span data-fs-km>3km</span>).</p>
+        <p class="menu__note">🔥 Chè nóng / ❄️ lạnh bán theo mùa · Giá chưa gồm phí ship.</p>
       </div>
     </section>
 
@@ -134,7 +134,7 @@
           <li class="howto__item howto__item--hl">
             <span class="howto__num">3</span>
             <h3>Gọi xác nhận</h3>
-            <p>Gọi cho quán để chốt đơn. Quán xem khoảng cách và báo <b>phí ship</b> – đơn từ <span data-fs-min>100k</span> được <b>freeship</b> trong <span data-fs-km>3km</span>.</p>
+            <p>Gọi cho quán để chốt đơn. Quán xem khoảng cách và báo <b>phí ship</b> cho bạn.</p>
           </li>
           <li class="howto__item">
             <span class="howto__num">4</span>
@@ -264,7 +264,7 @@
         <div id="cart-addons"></div>
         <div class="drawer__footer">
           <div class="total-row"><span>Tạm tính</span><b data-cart-total>0đ</b></div>
-          <div id="ship-progress"></div>
+          <p class="hint">Giao tận nơi: quán báo phí ship theo khoảng cách khi bạn gọi xác nhận.</p>
           <button class="btn btn--primary btn--block" type="button" id="to-step-2">Tiếp tục điền thông tin →</button>
         </div>
       </div>
@@ -287,7 +287,7 @@
           <div class="choice-group">
             <label class="choice">
               <input type="radio" name="method" value="ship" checked />
-              <span>🛵 <b>Giao tận nơi</b><small>Freeship đơn từ <span data-fs-min>100k</span> (≤<span data-fs-km>3km</span>)</small></span>
+              <span>🛵 <b>Giao tận nơi</b><small>Phí ship theo khoảng cách</small></span>
             </label>
             <label class="choice">
               <input type="radio" name="method" value="pickup" />
@@ -366,7 +366,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/menu.js?v=20261221e"></script>
-  <script src="assets/js/app.js?v=20261221f"></script>
+  <script src="assets/js/menu.js?v=20261221g"></script>
+  <script src="assets/js/app.js?v=20261221g"></script>
 </body>
 </html>

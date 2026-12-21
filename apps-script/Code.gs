@@ -21,20 +21,20 @@ const HEADERS = [
 const COL = { method: 6, address: 7, total: 10, ship: 11, map: 13 };
 const STATUSES = ['🆕 Mới', '📞 Đã gọi xác nhận', '🛵 Đang giao', '✅ Xong', '❌ Huỷ'];
 
-// Ưu đãi freeship – phải khớp freeShipMin / freeShipKm trong assets/js/menu.js
-const FREE_SHIP_MIN = 100000; // đồng
-const FREE_SHIP_KM = 3;
-
 // Bảng giá ship nằm ở trang tính này để quán tự sửa, không cần đụng vào code.
-// Các số dưới đây chỉ là giá trị ban đầu khi tạo trang.
+// Các số dưới đây chỉ là giá trị ban đầu khi tạo trang, tính theo GrabExpress Nhanh
+// tại Hà Nội (bảng giá 07/2026): 2km đầu 13.058đ + phí dịch vụ từ 4.000đ, sau đó 4.516đ/km.
 const SHIP_SHEET = 'Giá ship';
 const SHIP_DEFAULTS = [
-  ['Giá những km đầu (đồng)', 20000],
+  ['Giá những km đầu (đồng)', 17000],
   ['Số km đầu tính theo giá trên', 2],
-  ['Mỗi km tiếp theo (đồng)', 7000],
+  ['Mỗi km tiếp theo (đồng)', 4500],
   ['Xa hơn bao nhiêu km thì nhắc kiểm tra lại', 12],
   ['Địa chỉ quán', 'Ngõ 199 Trần Quốc Hoàn, Cầu Giấy, Hà Nội'],
 ];
+// Giá mặc định của các bản trước [giá đầu, km đầu, mỗi km sau]: bảng nào còn để nguyên
+// một trong các bộ này thì tự đổi sang giá mới. Quán đã tự sửa số khác thì giữ nguyên.
+const OLD_SHIP_PRICES = ['20000,2,7000', '13000,2,4500', '10000,1,4500'];
 
 /** Chạy hàm này 1 lần (nút ▶ Chạy) để cấp quyền + tạo bảng + gửi email thử. */
 function setup() {
@@ -151,6 +151,10 @@ function shipSettings_() {
     sh.setColumnWidth(2, 320);
   }
   const v = sh.getRange(2, 2, SHIP_DEFAULTS.length, 1).getValues();
+  if (OLD_SHIP_PRICES.indexOf([v[0][0], v[1][0], v[2][0]].join(',')) >= 0) {
+    for (let i = 0; i < 3; i++) v[i][0] = SHIP_DEFAULTS[i][1];
+    sh.getRange(2, 2, 3, 1).setValues(v.slice(0, 3));
+  }
   const num = function (i) {
     const x = v[i][0];
     return typeof x === 'number' && x >= 0 ? x : SHIP_DEFAULTS[i][1]; // ô trống / gõ chữ → giá ban đầu
@@ -176,12 +180,9 @@ function quoteShip_(address, total) {
 
     const km = Math.round(leg.distance.value / 100) / 10;
     const kmText = String(km).replace('.', ',') + 'km';
-    const free = total >= FREE_SHIP_MIN && km <= FREE_SHIP_KM;
     const fee = Math.ceil((cfg.base + Math.max(0, km - cfg.baseKm) * cfg.perKm) / 1000 - 1e-6) * 1000;
-    const lines = [free ? '🎁 FREESHIP (' + kmText + ')' : '🛵 Phí ship ~' + money_(fee / 1000) + ' (' + kmText + ')'];
-    const totalText = free
-      ? money_(total / 1000) + ' (đã freeship)'
-      : '~' + money_((total + fee) / 1000) + ' (món ' + money_(total / 1000) + ' + ship ' + money_(fee / 1000) + ')';
+    const lines = ['🛵 Phí ship ~' + money_(fee / 1000) + ' (' + kmText + ')'];
+    const totalText = '~' + money_((total + fee) / 1000) + ' (món ' + money_(total / 1000) + ' + ship ' + money_(fee / 1000) + ')';
 
     // Địa chỉ mơ hồ: Google chỉ khớp một phần, hoặc chỉ hiểu tới cấp phường/quận
     const wp = (res.geocoded_waypoints || [])[1] || {};

@@ -1,8 +1,7 @@
 /* =========================================================
    Cháo Sườn Sư Phạm – logic trang
    Không cần server: đơn được tổng hợp lại để khách GỌI / NHẮN
-   cho quán xác nhận (quán báo phí ship theo khoảng cách; đơn từ
-   SHOP.freeShipMin được freeship trong SHOP.freeShipKm).
+   cho quán xác nhận (quán báo phí ship theo khoảng cách).
    ========================================================= */
 (() => {
   'use strict';
@@ -97,20 +96,6 @@
     try { window.goatcounter?.count?.({ path: name, title: title || name, event: true }); } catch {}
   }
 
-  /* ---------- Freeship ---------- */
-  const FS_MIN = SHOP.freeShipMin, FS_KM = SHOP.freeShipKm;
-  const freeShip = (total) => total >= FS_MIN;
-  function renderShipProgress() {
-    const box = $('#ship-progress');
-    if (!box) return;
-    const total = totalAll();
-    if (!cart.length) { box.innerHTML = ''; return; }
-    const pct = Math.min(100, Math.round((total / FS_MIN) * 100));
-    box.innerHTML = freeShip(total)
-      ? `<div class="ship-bar is-done"><p>🎉 Đơn đủ điều kiện <b>freeship</b> trong bán kính ${FS_KM}km!</p><div class="ship-bar__track"><span style="width:100%"></span></div><small>Xa hơn ${FS_KM}km quán sẽ báo phí ship khi bạn gọi xác nhận.</small></div>`
-      : `<div class="ship-bar"><p>🛵 Mua thêm <b>${money(FS_MIN - total)}</b> để được <b>freeship</b> (≤${FS_KM}km)</p><div class="ship-bar__track"><span style="width:${pct}%"></span></div><small>Chưa gồm phí ship – quán báo theo khoảng cách khi bạn gọi xác nhận.</small></div>`;
-  }
-
   /* ---------- Giỏ hàng ---------- */
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { cart = []; }
@@ -167,7 +152,6 @@
     bar.classList.toggle('is-empty', n === 0);
     bar.hidden = !$('#cart-modal').hidden;
     renderMenuQty();
-    renderShipProgress();
     if (!$('#cart-modal').hidden) renderCartList();
   }
 
@@ -504,9 +488,7 @@
       ...lines,
       '------------------',
       `Tạm tính: ${money(o.total)}`,
-      o.method === 'ship'
-        ? (freeShip(o.total) ? `Phí ship: FREESHIP nếu trong ${FS_KM}km (đơn từ ${FS_MIN}k), xa hơn quán báo` : 'Phí ship: quán báo theo khoảng cách')
-        : null,
+      o.method === 'ship' ? 'Phí ship: quán báo theo khoảng cách' : null,
       o.note ? `Ghi chú: ${o.note}` : null,
     ]
       .filter(Boolean)
@@ -557,7 +539,7 @@
     setSent(o, 'sending');
     const payload = {
       code: o.code, name: o.name, phone: o.phone, method: o.method, address: o.address, time: o.time, note: o.note,
-      items: o.items, total: o.total, freeShip: freeShip(o.total), freeShipKm: FS_KM, website: honeypot,
+      items: o.items, total: o.total, website: honeypot,
     };
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 20000);
@@ -602,19 +584,11 @@
           <p class="callbox__title">📢 Bước cuối: vui lòng <b>gọi cho quán</b> để xác nhận đơn</p>
           ${
             o.method === 'ship'
-              ? freeShip(o.total)
-                ? `<p>Khi gọi, bạn đọc <b>mã đơn</b> và địa chỉ. Đơn của bạn từ ${FS_MIN}k nên được ưu đãi <b>freeship</b>:</p>
-                 <ul class="callbox__flow">
-                   <li><span>🎁</span><div><b>Trong bán kính ${FS_KM}km</b> → quán giao <b>miễn phí</b>.</div></li>
-                   <li><span>📍</span><div><b>Xa hơn ${FS_KM}km</b> → quán báo phí ship theo khoảng cách, đồng ý thì quán nấu và giao.</div></li>
-                   <li><span>🏠</span><div><b>Không đồng ý phí ship</b> → bạn có thể ghé quán lấy món.</div></li>
-                 </ul>`
-                : `<p>Khi gọi, bạn đọc <b>mã đơn</b> và địa chỉ. Quán sẽ xem <b>khoảng cách từ quán đến chỗ bạn</b> để báo <b>phí ship</b> phù hợp:</p>
+              ? `<p>Khi gọi, bạn đọc <b>mã đơn</b> và địa chỉ. Quán sẽ xem <b>khoảng cách từ quán đến chỗ bạn</b> để báo <b>phí ship</b> phù hợp:</p>
                  <ul class="callbox__flow">
                    <li><span>👍</span><div><b>Đồng ý phí ship</b> → quán nấu và giao tận nơi cho bạn.</div></li>
                    <li><span>🏠</span><div><b>Không đồng ý</b> → bạn có thể ghé quán lấy món, không mất phí ship.</div></li>
-                 </ul>
-                 <p class="callbox__tip">💡 Đơn từ ${FS_MIN}k được <b>freeship</b> trong bán kính ${FS_KM}km.</p>`
+                 </ul>`
               : `<p>Gọi để quán chuẩn bị trước – bạn đến là có món nóng ngay, không phải chờ.</p>`
           }
           <a class="btn btn--call" href="tel:${SHOP.phone}">📞 Gọi ${SHOP.phoneDisplay}</a>
@@ -640,7 +614,7 @@
             ${o.items.map((l) => `<li><span>${l.qty} × ${esc(l.name)}${l.opt ? ` <small>(${esc(l.opt)})</small>` : ''}</span><b>${money(l.price * l.qty)}</b></li>`).join('')}
           </ul>
           <div class="total-row"><span>Tạm tính</span><b>${money(o.total)}</b></div>
-          ${o.method === 'ship' ? `<p class="hint">${freeShip(o.total) ? `🎁 Freeship nếu trong ${FS_KM}km · xa hơn quán báo phí ship` : '+ phí ship (quán báo khi gọi xác nhận)'}</p>` : ''}
+          ${o.method === 'ship' ? '<p class="hint">+ phí ship (quán báo khi gọi xác nhận)</p>' : ''}
         </details>
 
         <button class="btn btn--light btn--block" type="button" id="new-order">🍲 Đặt thêm đơn mới</button>
@@ -780,8 +754,6 @@
 
   /* ---------- Khởi động ---------- */
   $('#year').textContent = new Date().getFullYear();
-  $$('[data-fs-min]').forEach((e) => (e.textContent = FS_MIN + 'k'));
-  $$('[data-fs-km]').forEach((e) => (e.textContent = FS_KM + 'km'));
   renderOpenStatus();
   setInterval(renderOpenStatus, 60e3);
   renderTabs();

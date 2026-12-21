@@ -47,13 +47,12 @@ rồi đẩy lên GitHub (hoặc gửi link cho người làm web).
 ## Phí ship tự tính
 
 Dòng đầu cột **Ship** là `💰 TỔNG THU`: số tiền khách phải trả, đã gồm tiền món và ship. Bên dưới là phí ship:
-- `🎁 FREESHIP (2,4km)`: đơn từ 100k và trong 3km.
-- `🛵 Phí ship ~35.000đ (4,1km)`: chỉ riêng tiền ship, chưa gồm tiền món.
+- `🛵 Phí ship ~27.000đ (4,1km)`: chỉ riêng tiền ship, chưa gồm tiền món.
 - `⚠️ Hỏi lại địa chỉ…`: Google không chắc địa chỉ. So dòng 📍 với địa chỉ khách ghi, hoặc bấm **🗺️ Xem đường**.
 
 **Khách ghi sai địa chỉ?** Sửa ngay ô **Địa chỉ** trong bảng, vài giây sau phí ship tự tính lại.
 
-**Đổi giá ship?** Mở trang **"Giá ship"** (tab phía dưới bảng) và sửa số. Đơn mới sẽ tính theo giá mới. Giá ban đầu: 20.000đ cho 2km đầu, mỗi km sau 7.000đ.
+**Đổi giá ship?** Mở trang **"Giá ship"** (tab phía dưới bảng) và sửa số. Đơn mới sẽ tính theo giá mới. Giá ban đầu tính theo GrabExpress Nhanh ở Hà Nội: 17.000đ cho 2km đầu (đã gồm phí dịch vụ), mỗi km sau 4.500đ.
 
 Đây là giá **ước tính**, không phải giá trực tiếp từ Grab/Ahamove: giờ cao điểm hoặc trời mưa app có thể lấy cao hơn.
 

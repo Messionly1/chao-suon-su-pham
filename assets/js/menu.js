@@ -18,10 +18,6 @@ const SHOP = {
   // và giờ nhận khách chọn phải cách lúc đặt ít nhất bao nhiêu phút (để kịp nấu).
   lastOrderBeforeClose: 30,
   minLeadMinutes: 30,
-  // Ưu đãi giao hàng: đơn từ freeShipMin (nghìn đồng) được miễn phí ship
-  // trong bán kính freeShipKm. Xa hơn / đơn nhỏ hơn: quán báo phí ship khi gọi.
-  freeShipMin: 100,
-  freeShipKm: 3,
   // Link "Ứng dụng web" của Google Apps Script (xem HUONG-DAN-NHAN-DON.md).
   // Để trống '' = tắt gửi đơn tự động (khách chỉ gọi / nhắn Zalo / SMS).
   // Đếm lượt truy cập (GoatCounter): tên mã đã đăng ký, ví dụ 'chaosuonsupham'

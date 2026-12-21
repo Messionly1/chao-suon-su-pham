@@ -611,15 +611,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   body.no-scroll .toast { top: 70px; bottom: auto; }
 }
 
-/* Thanh tiến độ freeship */
-.ship-bar { background: var(--yellow-soft); border-radius: 12px; padding: 10px 12px; margin: 8px 0 12px; font-size: .88rem; }
-.ship-bar p { margin: 0 0 6px; }
-.ship-bar small { display: block; color: var(--brown-2); font-size: .76rem; margin-top: 6px; }
-.ship-bar__track { height: 8px; background: rgba(255, 255, 255, .8); border-radius: 999px; overflow: hidden; }
-.ship-bar__track span { display: block; height: 100%; background: linear-gradient(90deg, var(--yellow), var(--red)); border-radius: 999px; transition: width .3s ease; }
-.ship-bar.is-done { background: #e8f3df; }
-.ship-bar.is-done .ship-bar__track span { background: var(--green); }
-.callbox__tip { background: var(--yellow-soft); padding: 8px 12px; border-radius: 10px; margin: 0 0 12px; }
 
 /* Trạng thái gửi đơn tự động */
 .send-status { border-radius: 12px; padding: 10px 12px; font-size: .88rem; margin: 10px 0 0; text-align: left; }
