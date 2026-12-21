@@ -176,7 +176,7 @@
 
   function renderTabs() {
     $('#menu-tabs').innerHTML = CATEGORIES
-      .map((t) => `<button class="tab ${t.id === activeCat ? 'is-active' : ''}" type="button" data-cat="${t.id}">${t.icon} ${esc(t.name)}</button>`)
+      .map((t) => `<button class="tab ${t.id === activeCat ? 'is-active' : ''}" type="button" data-cat="${t.id}"><img class="tab__icon" src="${t.icon}" alt="" /> ${esc(t.name)}</button>`)
       .join('');
   }
   function setActiveTab(id) {
@@ -212,7 +212,7 @@
         const items = MENU.filter((m) => m.cat === c.id);
         return `
           <div class="menu__group" id="nhom-${c.id}" data-group="${c.id}">
-            <h3 class="menu__cat"><span>${c.icon}</span> ${esc(c.name)}</h3>
+            <h3 class="menu__cat"><img class="menu__cat-icon" src="${c.icon}" alt="" /> ${esc(c.name)}</h3>
             <div class="menu__cards">
               ${items.map(cardHTML).join('')}
             </div>

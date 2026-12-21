@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Cốc chè nhiều tầng: đậu đỏ, đậu xanh, nước cốt dừa, thạch, dừa nạo -->
+  <defs><clipPath id="c"><path d="M17 31h62l-7 40c-1 7-7 11-14 11H38c-7 0-13-4-14-11z"/></clipPath></defs>
+  <path d="M70 34 84 7" stroke="#b9854a" stroke-width="5" stroke-linecap="round"/>
+  <g clip-path="url(#c)">
+    <path d="M10 28h76v56H10z" fill="#fffaf0"/>
+    <path d="M10 67h76v18H10z" fill="#7a1f1c"/>
+    <path d="M10 51h76v17H10z" fill="#f2c94c"/>
+    <g fill="#a63a33"><ellipse cx="33" cy="74" rx="5" ry="3.500"/><ellipse cx="46" cy="77" rx="5" ry="3.500"/><ellipse cx="59" cy="73.500" rx="5" ry="3.500"/></g>
+    <g fill="#dca51f"><circle cx="30" cy="59" r="3"/><circle cx="42" cy="61" r="3"/><circle cx="54" cy="58" r="3"/><circle cx="66" cy="61" r="3"/></g>
+    <g><rect x="27" y="38" width="9" height="9" rx="2" fill="#5fa53b" transform="rotate(12 31 42)"/><rect x="43" y="39" width="9" height="9" rx="2" fill="#3a2220" transform="rotate(-10 47 43)"/><rect x="59" y="38" width="9" height="9" rx="2" fill="#d9483b" transform="rotate(14 63 42)"/></g>
+  </g>
+  <path d="M17 31h62l-7 40c-1 7-7 11-14 11H38c-7 0-13-4-14-11z" fill="none" stroke="#8fb9c9" stroke-width="3"/>
+  <path d="M34 85h28a4 4 0 0 1 4 5H30a4 4 0 0 1 4-5z" fill="#8fb9c9"/>
+  <path d="M20 31c1-9 9-10 13-9 3-8 13-10 18-4 8-3 14 1 15 6 6-1 10 2 10 7z" fill="#fff" stroke="#d9c7a6" stroke-width="2"/>
+  <path d="m31 28 7-4M44 24l8 3M58 28l6-3" stroke="#d9c7a6" stroke-width="2.500" stroke-linecap="round"/>
+  <g fill="#7a1f1c"><circle cx="40" cy="29" r="2.500"/><circle cx="55" cy="22" r="2.500"/></g>
+</svg>

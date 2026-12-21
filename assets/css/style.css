@@ -210,6 +210,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-family: var(--font-script); font-weight: 400; font-size: 1.9rem; color: var(--red);
   display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
 }
+.menu__cat-icon { width: 54px; height: 54px; flex: none; }
+.tab__icon { display: inline-block; width: 1.65em; height: 1.65em; vertical-align: -.45em; margin-right: .2em; }
 .menu__cat::after { content: ''; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 8px, transparent 8px 14px); }
 .menu__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 22px; }
 .card {
@@ -537,6 +539,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   /* Thẻ món: 1 cột, ảnh lớn rõ nét */
   .menu__cards { grid-template-columns: 1fr; gap: 16px; }
   .menu__cat { font-size: 1.7rem; margin-bottom: 12px; }
+  .menu__cat-icon { width: 48px; height: 48px; }
   .menu__group + .menu__group { margin-top: 32px; }
   .card:hover { transform: none; }
   .card__body { padding: 14px 16px 16px; }

@@ -31,10 +31,10 @@ const SHOP = {
 };
 
 const CATEGORIES = [
-  { id: 'chao', name: 'Cháo sườn', icon: '🍲' },
-  { id: 'banhduc', name: 'Bánh đúc', icon: '🥣' },
-  { id: 'che', name: 'Chè truyền thống', icon: '🍧' },
-  { id: 'douong', name: 'Đồ uống', icon: '🥤' },
+  { id: 'chao', name: 'Cháo sườn', icon: 'assets/img/icon-chao.svg' },
+  { id: 'banhduc', name: 'Bánh đúc', icon: 'assets/img/icon-banh-duc.svg' },
+  { id: 'che', name: 'Chè truyền thống', icon: 'assets/img/icon-che.svg' },
+  { id: 'douong', name: 'Đồ uống', icon: 'assets/img/icon-do-uong.svg' },
 ];
 
 const MENU = [
