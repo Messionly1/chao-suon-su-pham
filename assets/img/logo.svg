@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Huy hiệu: nền đỏ gạch, viền vàng nghệ -->
+  <circle cx="60" cy="60" r="59" fill="#f5c13f"/>
+  <circle cx="60" cy="60" r="54.5" fill="#fffdf8"/>
+  <circle cx="60" cy="60" r="51.5" fill="#a8231c"/>
+  <!-- Khói -->
+  <g fill="none" stroke="#fde9b1" stroke-width="4" stroke-linecap="round">
+    <path d="M46 37c-5-6 5-9 0-16"/>
+    <path d="M60 34c-5-6 5-10 0-18"/>
+    <path d="M74 37c-5-6 5-9 0-16"/>
+  </g>
+  <!-- Thìa -->
+  <path d="M82 55 98 33" stroke="#f5c13f" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Bát -->
+  <path d="M22 57h76c0 19-10 31-22 36v3a3 3 0 0 1-3 3H47a3 3 0 0 1-3-3v-3C32 88 22 76 22 57z" fill="#fffdf8"/>
+  <path d="M26.500 71c2 5 4.500 9 7.500 12.500h52c3-3.500 5.500-7.500 7.500-12.500z" fill="#f5c13f"/>
+  <path d="M36 77.200q4-4.500 8 0t8 0 8 0 8 0 8 0 8 0" fill="none" stroke="#a8231c" stroke-width="2.600" stroke-linecap="round"/>
+  <!-- Mặt cháo và đồ ăn kèm -->
+  <ellipse cx="60" cy="56" rx="39" ry="11.500" fill="#fffdf8"/>
+  <ellipse cx="60" cy="56" rx="34" ry="8.500" fill="#fcefd6"/>
+  <ellipse cx="46" cy="54.500" rx="10" ry="5.800" fill="#fff"/>
+  <ellipse cx="46" cy="54.500" rx="5.400" ry="3.400" fill="#f3a91c"/>
+  <g stroke="#b5601c" stroke-width="3" stroke-linecap="round">
+    <path d="m61 53 9-3M64 58l10-2M72 53l8 2"/>
+  </g>
+  <g fill="#4f7d32"><circle cx="59" cy="60.500" r="2.200"/><circle cx="80" cy="59" r="2.200"/><circle cx="58" cy="49.800" r="2"/></g>
+</svg>
