@@ -37,6 +37,17 @@ const CATEGORIES = [
   { id: 'douong', name: 'Đồ uống', icon: 'assets/img/icon-do-uong.svg' },
 ];
 
+// Ảnh minh hoạ món ăn tại quán (mục "Hình ảnh tại quán"), không gắn vào món đặt ship
+const GALLERY = [
+  { img: 'assets/img/chao-suon.jpg', name: 'Cháo sườn' },
+  { img: 'assets/img/chao-gan.jpg', name: 'Cháo sườn gan cháy tỏi' },
+  { img: 'assets/img/chao-thap-cam.jpg', name: 'Cháo sườn thập cẩm' },
+  { img: 'assets/img/banh-duc.jpg', name: 'Bánh đúc' },
+  { img: 'assets/img/che.jpg', name: 'Chè truyền thống' },
+  { img: 'assets/img/tra-da.jpg', name: 'Trà đá' },
+  { img: 'assets/img/sua-dau.jpg', name: 'Sữa đậu nành' },
+];
+
 const MENU = [
   /* ---------- CHÁO SƯỜN ---------- */
   {
@@ -44,7 +55,6 @@ const MENU = [
     cat: 'chao',
     name: 'Cháo sườn gỡ',
     desc: 'Cháo ninh nhừ, sánh mịn cùng sườn gỡ sẵn, rắc hành phi thơm giòn.',
-    img: 'assets/img/chao-suon.jpg',
     price: 20,
   },
   {
@@ -52,7 +62,6 @@ const MENU = [
     cat: 'chao',
     name: 'Cháo sườn gan cháy tỏi',
     desc: 'Cháo sườn ăn kèm gan xào cháy tỏi đậm vị. Chọn suất theo khẩu phần.',
-    img: 'assets/img/chao-gan.jpg',
     optionLabel: 'Suất',
     options: [
       { id: 's25', label: '25k', price: 25 },
@@ -65,7 +74,6 @@ const MENU = [
     cat: 'chao',
     name: 'Cháo sườn thập cẩm',
     desc: 'Đầy đặn nhất: cháo sườn, thịt băm, thịt gà xé, trứng và ruốc.',
-    img: 'assets/img/chao-thap-cam.jpg',
     price: 30,
     badge: 'Đầy đủ nhất',
   },
@@ -76,7 +84,6 @@ const MENU = [
     cat: 'banhduc',
     name: 'Bánh đúc thịt',
     desc: 'Bánh đúc nóng mềm, chan nước dùng cùng thịt băm xào mộc nhĩ.',
-    img: 'assets/img/banh-duc.jpg',
     price: 20,
   },
   {
@@ -84,7 +91,6 @@ const MENU = [
     cat: 'banhduc',
     name: 'Bánh đúc thịt trứng',
     desc: 'Bánh đúc thịt thêm trứng. Chọn suất theo khẩu phần.',
-    img: 'assets/img/banh-duc.jpg',
     optionLabel: 'Suất',
     options: [
       { id: 's25', label: '25k', price: 25 },
@@ -96,31 +102,16 @@ const MENU = [
     cat: 'banhduc',
     name: 'Bánh đúc thịt trứng chả lạp xưởng',
     desc: 'Suất đặc biệt: thịt, trứng, chả và lạp xưởng.',
-    img: 'assets/img/banh-duc.jpg',
     price: 30,
     badge: 'Đặc biệt',
   },
 
   /* ---------- CHÈ ---------- */
-  {
-    id: 'che',
-    cat: 'che',
-    name: 'Chè truyền thống',
-    desc: 'Đồng giá 20k. Chè nóng / lạnh bán theo mùa.',
-    img: 'assets/img/che.jpg',
-    optionLabel: 'Loại chè',
-    options: [
-      { id: 'dau-den', label: 'Chè đậu đen', price: 20 },
-      { id: 'dau-xanh', label: 'Chè đậu xanh', price: 20 },
-      { id: 'me-den', label: 'Chè mè đen', price: 20 },
-      { id: 'ngo', label: 'Chè ngô', price: 20 },
-      { id: 'com', label: 'Chè cốm', price: 20 },
-      { id: 'thap-cam', label: 'Chè thập cẩm', price: 20 },
-      { id: 'banh-troi-tau', label: 'Bánh trôi Tàu', price: 20 },
-      { id: 'tao-pho', label: 'Tào phớ mix vị', price: 20 },
-    ],
-    badge: 'Đồng giá 20k',
-  },
+  { id: 'che-dau-xanh', cat: 'che', name: 'Chè đậu xanh', price: 20 },
+  { id: 'che-ngo', cat: 'che', name: 'Chè ngô', price: 20 },
+  { id: 'che-com', cat: 'che', name: 'Chè cốm', price: 20 },
+  { id: 'che-thap-cam', cat: 'che', name: 'Chè thập cẩm', price: 20 },
+  { id: 'banh-troi-tau', cat: 'che', name: 'Bánh trôi Tàu', price: 20 },
 
   /* ---------- ĐỒ UỐNG ---------- */
   {
@@ -128,7 +119,6 @@ const MENU = [
     cat: 'douong',
     name: 'Trà đá',
     desc: 'Cốc trà đá mát lạnh.',
-    img: 'assets/img/tra-da.jpg',
     price: 3,
   },
   {
@@ -136,7 +126,6 @@ const MENU = [
     cat: 'douong',
     name: 'Sữa đậu nành',
     desc: 'Sữa đậu nành nấu tại quán, thơm béo.',
-    img: 'assets/img/sua-dau.jpg',
     price: 8,
   },
 ];

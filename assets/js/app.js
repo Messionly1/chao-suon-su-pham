@@ -222,24 +222,30 @@
     renderMenuQty();
   }
 
+  function renderGallery() {
+    $('#gallery').innerHTML = GALLERY
+      .map((g) => `
+        <figure class="gallery__item">
+          <img src="${g.img}" alt="${esc(g.name)} bày tại quán" loading="lazy" />
+          <figcaption>${esc(g.name)}</figcaption>
+        </figure>`)
+      .join('');
+  }
+
   function cardHTML(m) {
     const opts = m.options
       ? `<p class="card__opts">${esc(m.optionLabel || 'Lựa chọn')}: ${m.options.length > 4 ? m.options.length + ' loại' : m.options.map((o) => esc(o.label)).join(' · ')}</p>`
       : '';
     return `
-      <article class="card" data-id="${m.id}">
-        <div class="card__img">
-          <img src="${m.img}" alt="${esc(m.name)}" loading="lazy" />
-          ${m.badge ? `<span class="card__badge">${esc(m.badge)}</span>` : ''}
-        </div>
+      <article class="card${m.desc ? '' : ' card--simple'}" data-id="${m.id}">
         <div class="card__body">
-          <h4 class="card__name">${esc(m.name)}</h4>
-          <p class="card__desc">${esc(m.desc)}</p>
+          <h4 class="card__name">${esc(m.name)}${m.badge ? ` <span class="card__badge">${esc(m.badge)}</span>` : ''}</h4>
+          ${m.desc ? `<p class="card__desc">${esc(m.desc)}</p>` : ''}
           ${opts}
-          <div class="card__foot">
-            <span class="card__price">${priceText(m)}</span>
-            <div class="card__action" data-action-for="${m.id}"></div>
-          </div>
+        </div>
+        <div class="card__foot">
+          <span class="card__price">${priceText(m)}</span>
+          <div class="card__action" data-action-for="${m.id}"></div>
         </div>
       </article>`;
   }
@@ -270,7 +276,6 @@
     const body = $('#option-body');
     body.innerHTML = `
       <div class="opt__head">
-        <img src="${m.img}" alt="" />
         <div>
           <h3 id="opt-title">${esc(m.name)}</h3>
           <p>${esc(m.desc)}</p>
@@ -403,7 +408,6 @@
         const key = lineKey(l.id, l.opt);
         return `
           <li class="cart__line">
-            <img src="${item.img}" alt="" />
             <div class="cart__info">
               <b>${esc(item.name)}</b>
               ${o ? `<small>${esc(item.optionLabel || '')}: ${esc(o.label)}</small>` : ''}
@@ -783,6 +787,7 @@
   setInterval(renderOpenStatus, 60e3);
   renderTabs();
   renderMenu();
+  renderGallery();
   watchGroups();
   initAnalytics();
   syncCartUI();
