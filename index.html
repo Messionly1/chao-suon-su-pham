@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lobster&display=swap" rel="stylesheet" />
   <!-- Mỗi lần sửa CSS/JS: đổi số ?v= ở đây và ở cuối trang để điện thoại khách tải bản mới -->
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221d" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261221e" />
 </head>
 <body>
 
@@ -302,10 +302,24 @@
           <small class="field__err"></small>
         </div>
 
-        <div class="field">
-          <label for="f-time">Thời gian muốn nhận</label>
-          <select id="f-time" name="time"></select>
-          <small class="hint">Quán nhận đặt món trong ngày, hẹn tối đa 2 tiếng tới. Muốn đặt xa hơn, vui lòng gọi trực tiếp cho quán.</small>
+        <fieldset class="field">
+          <legend>Thời gian muốn nhận</legend>
+          <div class="choice-group">
+            <label class="choice">
+              <input type="radio" name="when" value="asap" checked />
+              <span>⚡ <b>Càng sớm càng tốt</b><small>Quán làm ngay khi chốt đơn</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="when" value="pick" />
+              <span>🕐 <b>Chọn giờ</b><small>Tự chọn giờ trong hôm nay</small></span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="field" id="time-field" hidden>
+          <label for="f-time">Giờ nhận hôm nay</label>
+          <input id="f-time" name="time" type="time" />
+          <small class="field__err"></small>
+          <small class="hint">Quán mở cửa 7h – 21h. Muốn đặt cho ngày khác, vui lòng gọi trực tiếp cho quán.</small>
         </div>
 
         <div class="field">
@@ -352,7 +366,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/menu.js?v=20261221d"></script>
-  <script src="assets/js/app.js?v=20261221d"></script>
+  <script src="assets/js/menu.js?v=20261221e"></script>
+  <script src="assets/js/app.js?v=20261221e"></script>
 </body>
 </html>

@@ -437,22 +437,23 @@
       : '';
   }
 
-  /* Thời gian nhận: chỉ trong hôm nay, tối đa ~2 tiếng tới, mốc 15 phút */
-  function fillTimeOptions() {
-    const sel = $('#f-time');
-    const win = orderWindow();
-    if (!win.ok) { sel.innerHTML = ''; return; }
-    const opts = [['Càng sớm càng tốt', 'Càng sớm càng tốt (~20–30 phút)']];
-    const first = Math.ceil((win.nowMin + 30) / 15) * 15;          // sớm nhất ~30 phút nữa
-    const last = Math.min(win.nowMin + SHOP.maxAheadMinutes, SHOP.closeHour * 60 - 15);
-    for (let t = first; t <= last; t += 15) {
-      const after = t - win.nowMin;
-      const rel = after < 60 ? `${after} phút nữa` : `${Math.floor(after / 60)} tiếng${after % 60 ? ' ' + (after % 60) + ' phút' : ''} nữa`;
-      opts.push([`Hôm nay lúc ${fmtMin(t)}`, `Lúc ${fmtMin(t)} (khoảng ${rel})`]);
-    }
-    const prev = sel.value;
-    sel.innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
-    if (opts.some(([v]) => v === prev)) sel.value = prev;
+  /* Thời gian nhận: càng sớm càng tốt, hoặc khách tự chọn giờ bất kỳ trong hôm nay */
+  const earliestMin = () => Math.max(orderWindow().nowMin ?? 0, SHOP.openHour * 60) + SHOP.minLeadMinutes;
+  const latestMin = () => SHOP.closeHour * 60;
+  function syncTimeField() {
+    const pick = $('#order-form').elements.when.value === 'pick';
+    const input = $('#f-time');
+    $('#time-field').hidden = !pick;
+    // Điền sẵn giờ gần nhất (tròn 5 phút) để khách chỉ cần chỉnh lại
+    if (pick && !input.value) input.value = fmtMin(Math.min(Math.ceil(earliestMin() / 5) * 5, latestMin()));
+    if (!pick) setErr(input);
+  }
+  function timeError(value) {
+    if (!/^\d{2}:\d{2}/.test(value)) return 'Vui lòng chọn giờ muốn nhận.';
+    const t = Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
+    if (t > latestMin()) return `Quán đóng cửa lúc ${fmtMin(latestMin())}, vui lòng chọn giờ sớm hơn.`;
+    if (t < earliestMin()) return `Quán cần thời gian nấu, sớm nhất là ${fmtMin(earliestMin())}.`;
+    return '';
   }
 
   /* Kiểm tra form */
@@ -476,6 +477,9 @@
     if (name.length < 2) { setErr(form.elements.name, 'Vui lòng nhập tên của bạn.'); ok = false; } else setErr(form.elements.name);
     if (!validPhone(phone)) { setErr(form.elements.phone, 'Số điện thoại chưa đúng (VD: 0912345678).'); ok = false; } else setErr(form.elements.phone);
     if (method === 'ship' && addr.length < 6) { setErr(form.elements.address, 'Vui lòng nhập địa chỉ để quán ước tính phí ship.'); ok = false; } else setErr(form.elements.address);
+    const timeErr = form.elements.when.value === 'pick' ? timeError(form.elements.time.value) : '';
+    setErr(form.elements.time, timeErr);
+    if (timeErr) ok = false;
     const agreeErr = $('#agree-err');
     if (!form.elements.agree.checked) { agreeErr.textContent = 'Vui lòng tích ô xác nhận phía trên.'; ok = false; } else agreeErr.textContent = '';
 
@@ -515,16 +519,8 @@
     e.preventDefault();
     const form = e.currentTarget;
     if (!cart.length) { goStep(1); renderCartList(); return; }
-    if (!validate(form)) return;
     if (!orderWindow().ok) { goStep(1); renderCartList(); toast('Quán vừa hết giờ nhận đơn online'); return; }
-    // Trang để mở lâu: giờ nhận đã chọn có thể đã qua → làm mới danh sách giờ
-    const chosen = form.elements.time.value;
-    fillTimeOptions();
-    if (form.elements.time.value !== chosen) {
-      toast('Giờ nhận bạn chọn đã qua, vui lòng chọn lại');
-      form.elements.time.focus();
-      return;
-    }
+    if (!validate(form)) return;
     const order = {
       code: makeCode(),
       createdAt: Date.now(),
@@ -532,7 +528,7 @@
       phone: normPhone(form.elements.phone.value.trim()),
       method: form.elements.method.value,
       address: form.elements.method.value === 'ship' ? form.elements.address.value.trim() : '',
-      time: form.elements.time.value || 'Càng sớm càng tốt',
+      time: form.elements.when.value === 'pick' ? `Hôm nay lúc ${form.elements.time.value}` : 'Càng sớm càng tốt',
       note: form.elements.note.value.trim(),
       items: cart.map((l) => {
         const it = findItem(l.id);
@@ -548,6 +544,9 @@
     saveCart();
     form.elements.note.value = '';
     form.elements.agree.checked = false;
+    form.elements.when.value = 'asap';
+    form.elements.time.value = '';
+    syncTimeField();
     renderConfirm(order);
     goStep(3);
     sendOrder(order, form.elements.csp_hp.value);
@@ -743,7 +742,7 @@
 
   $('#to-step-2').addEventListener('click', () => {
     if (!cart.length) return;
-    fillTimeOptions();
+    syncTimeField();
     goStep(2);
     setTimeout(() => $('#f-name').focus(), 50);
   });
@@ -752,6 +751,8 @@
   const form = $('#order-form');
   form.addEventListener('submit', submitOrder);
   form.addEventListener('change', (e) => {
+    if (e.target.name === 'when') syncTimeField();
+    if (e.target.name === 'time') setErr(e.target, timeError(e.target.value));
     if (e.target.name === 'method') $('#address-field').hidden = form.elements.method.value !== 'ship';
   });
   form.addEventListener('input', (e) => {

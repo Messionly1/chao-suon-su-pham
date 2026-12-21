@@ -15,9 +15,9 @@ const SHOP = {
   openHour: 7,
   closeHour: 21,
   // Đặt món online: ngừng nhận trước giờ đóng cửa bao nhiêu phút,
-  // và khách được hẹn giờ nhận tối đa bao nhiêu phút kể từ bây giờ.
+  // và giờ nhận khách chọn phải cách lúc đặt ít nhất bao nhiêu phút (để kịp nấu).
   lastOrderBeforeClose: 30,
-  maxAheadMinutes: 120,
+  minLeadMinutes: 30,
   // Ưu đãi giao hàng: đơn từ freeShipMin (nghìn đồng) được miễn phí ship
   // trong bán kính freeShipKm. Xa hơn / đơn nhỏ hơn: quán báo phí ship khi gọi.
   freeShipMin: 100,
