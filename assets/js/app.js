@@ -633,7 +633,7 @@
           <p class="pay__when">${
             o.method === 'ship'
               ? 'Gọi quán xác nhận và nghe báo <b>tổng tiền gồm phí ship</b> rồi hãy chuyển nhé.'
-              : `Gọi quán xác nhận xong rồi hãy chuyển nhé. Tổng tiền: <b>${money(o.total)}</b>`
+              : `🏠 Bạn <b>đến quán rồi thanh toán cũng được</b>, không cần chuyển trước. Nếu muốn chuyển trước thì gọi quán xác nhận xong hãy chuyển nhé.<br>Tổng tiền: <b>${money(o.total)}</b>`
           }</p>
           ${qr ? `<p class="pay__memo">Quét mã là có sẵn nội dung <b>${esc(memo)}</b>, bạn chỉ cần nhập số tiền.</p>
           <img class="pay__qr" src="${qr}" width="220" height="220" alt="Mã QR chuyển khoản ${esc(b.name)}, số tài khoản ${esc(b.account)}" />
