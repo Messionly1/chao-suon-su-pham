@@ -487,11 +487,9 @@
     return ok;
   }
 
-  function makeCode() {
-    const { date } = hanoiNow();
-    const pad = (n) => String(n).padStart(2, '0');
-    return `CSP-${pad(date.getUTCDate())}${pad(date.getUTCMonth() + 1)}-${Math.floor(1000 + Math.random() * 9000)}`;
-  }
+  // Mã đơn 4 số cho khách dễ đọc qua điện thoại. Có thể trùng với đơn cũ,
+  // nên Code.gs nhận diện đơn gửi lại bằng cả mã đơn lẫn SĐT.
+  const makeCode = () => String(Math.floor(1000 + Math.random() * 9000));
 
   function orderText(o) {
     const lines = o.items.map((l) => `• ${l.qty} x ${l.name}${l.opt ? ' (' + l.opt + ')' : ''} = ${money(l.price * l.qty)}`);

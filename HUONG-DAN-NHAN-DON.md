@@ -2,7 +2,7 @@
 
 Khi khách bấm **"Hoàn tất đơn"** trên web, đơn sẽ tự:
 1. Ghi thành 1 dòng trong bảng Google Sheets (có cột **Trạng thái** để đánh dấu Mới / Đã gọi / Đang giao / Xong / Huỷ).
-2. Gửi email **"🍲 Đơn mới CSP-xxxx – 120.000đ – Tên khách"** về Gmail (bật thông báo app Gmail trên điện thoại để nhận ngay).
+2. Gửi email **"Mã đơn hàng: 4827 – Tên khách"** về Gmail (bật thông báo app Gmail trên điện thoại để nhận ngay).
 
 3. Tự đo quãng đường từ quán tới khách và **gợi ý phí ship** ở cột **Ship** (có cả trong email).
 

@@ -66,11 +66,13 @@ function doPost(e) {
         ' = ' + money_(Number(l.price) * Number(l.qty));
     });
     const sh = getSheet_();
-    // Chống ghi trùng: khách bấm "Thử gửi lại" khi lần trước thực ra đã tới nơi
+    // Chống ghi trùng: khách bấm "Thử gửi lại" khi lần trước thực ra đã tới nơi.
+    // So cả mã đơn lẫn SĐT vì mã 4 số có thể trùng giữa hai khách khác nhau
     const code = clean_(o.code, 20);
     if (sh.getLastRow() > 1) {
-      const codes = sh.getRange(Math.max(2, sh.getLastRow() - 199), 2, Math.min(200, sh.getLastRow() - 1), 1).getValues();
-      if (codes.some(function (r) { return String(r[0]) === code; })) return json_({ ok: true, code: code, duplicate: true });
+      const recent = sh.getRange(Math.max(2, sh.getLastRow() - 199), 2, Math.min(200, sh.getLastRow() - 1), 4).getValues();
+      const phone = clean_(o.phone, 15);
+      if (recent.some(function (r) { return String(r[0]) === code && String(r[3]).replace(/^'/, '') === phone; })) return json_({ ok: true, code: code, duplicate: true });
     }
     sh.appendRow([
       new Date(),
@@ -262,7 +264,7 @@ function sendMail_(o, items, quote) {
   };
   const html =
     '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#4a2a17">' +
-    '<h2 style="color:#a8231c;margin:0 0 8px">🍲 Đơn mới ' + esc(o.code) + '</h2>' +
+    '<h2 style="color:#a8231c;margin:0 0 8px">Mã đơn hàng: ' + esc(o.code) + '</h2>' +
     '<p style="margin:0 0 12px"><b>' + esc(o.name) + '</b> · <a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a></p>' +
     '<p style="margin:0">' + (o.method === 'ship' ? '🛵 <b>Giao tận nơi:</b> ' + esc(o.address) : '🏠 <b>Tự đến quán lấy</b>') + '</p>' +
     '<p style="margin:0">⏰ <b>Giờ nhận:</b> ' + esc(o.time) + '</p>' +
@@ -280,7 +282,7 @@ function sendMail_(o, items, quote) {
     '&nbsp;<a href="' + url + '">Mở bảng đơn hàng</a></p></div>';
   MailApp.sendEmail({
     to: notifyTo_(),
-    subject: '🍲 Đơn mới ' + o.code + ' – ' + money_(Number(o.total)) + ' – ' + clean_(o.name, 40),
+    subject: 'Mã đơn hàng: ' + clean_(o.code, 20) + ' – ' + clean_(o.name, 40),
     htmlBody: html,
   });
 }
