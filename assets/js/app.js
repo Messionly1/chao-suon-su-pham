@@ -570,9 +570,61 @@
     return m ? `<p class="send-status ${m[0]}" id="send-status" role="status">${m[1]}</p>` : '<span id="send-status" hidden></span>';
   }
 
+  /* ---------- Mã QR chuyển khoản (chuẩn VietQR) ---------- */
+  // Nội dung chuyển khoản: chỉ chữ không dấu, số và khoảng trắng để ngân hàng nào cũng nhận
+  const payMemo = (o) => ('Don ' + o.code).replace(/[^A-Za-z0-9 ]/g, '').slice(0, 25);
+
+  function vietQR(bank, memo) {
+    const f = (id, v) => id + String(v.length).padStart(2, '0') + v; // mã trường + độ dài + giá trị
+    const s =
+      f('00', '01') + f('01', '12') +
+      f('38', f('00', 'A000000727') + f('01', f('00', bank.bin) + f('01', bank.account)) + f('02', 'QRIBFTTA')) +
+      f('53', '704') + f('58', 'VN') + f('62', f('08', memo)) + '6304';
+    let crc = 0xffff; // CRC-16/CCITT-FALSE
+    for (const ch of s) {
+      crc ^= ch.charCodeAt(0) << 8;
+      for (let i = 0; i < 8; i++) crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xffff;
+    }
+    return s + crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  // Vẽ QR ra ảnh PNG. Lỗi thì trả về '' – khách vẫn còn số tài khoản để chuyển.
+  function qrImage(data) {
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(data);
+      qr.make();
+      const n = qr.getModuleCount(), cell = 14, quiet = 4;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = (n + quiet * 2) * cell;
+      const c = cv.getContext('2d');
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, cv.width, cv.height);
+      c.fillStyle = '#000';
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) if (qr.isDark(y, x)) c.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
+      return cv.toDataURL('image/png');
+    } catch { return ''; }
+  }
+
+  // Trên điện thoại: mở bảng chia sẻ để chọn "Lưu hình ảnh" vào thư viện. Còn lại: tải file về.
+  function saveQR(e) {
+    const a = e.currentTarget;
+    if (!matchMedia('(pointer: coarse)').matches || !navigator.canShare) return;
+    const bytes = Uint8Array.from(atob(a.href.split(',')[1]), (ch) => ch.charCodeAt(0));
+    const files = [new File([bytes], a.download, { type: 'image/png' })];
+    if (!navigator.canShare({ files })) return;
+    e.preventDefault();
+    navigator.share({ files }).catch((err) => {
+      if (err.name !== 'AbortError') toast('Hãy nhấn giữ vào mã QR để lưu ảnh nhé!');
+    });
+  }
+
   function payHTML(o) {
     const b = SHOP.bank;
     if (!b?.account) return '';
+    const memo = payMemo(o);
+    const qr = qrImage(vietQR(b, memo));
     const row = (label, value) =>
       `<div class="pay__row"><span>${label}</span><b>${esc(value)}</b><button type="button" class="link" data-copy="${esc(value)}" aria-label="Sao chép ${label.toLowerCase()}">Sao chép</button></div>`;
     return `
@@ -583,13 +635,14 @@
               ? 'Gọi quán xác nhận và nghe báo <b>tổng tiền gồm phí ship</b> rồi hãy chuyển nhé.'
               : `Gọi quán xác nhận xong rồi hãy chuyển nhé. Tổng tiền: <b>${money(o.total)}</b>`
           }</p>
-          <img class="pay__qr" src="${esc(b.qr)}" width="220" height="220" alt="Mã QR chuyển khoản ${esc(b.name)}, số tài khoản ${esc(b.account)}" />
-          <a class="btn btn--ghost btn--sm" href="${esc(b.qr)}" download="qr-chao-suon-su-pham.png">⬇️ Lưu ảnh QR</a>
-          <p class="hint">Đang dùng chính điện thoại này? Lưu ảnh QR rồi mở app ngân hàng, chọn quét mã từ thư viện ảnh.</p>
+          ${qr ? `<p class="pay__memo">Quét mã là có sẵn nội dung <b>${esc(memo)}</b>, bạn chỉ cần nhập số tiền.</p>
+          <img class="pay__qr" src="${qr}" width="220" height="220" alt="Mã QR chuyển khoản ${esc(b.name)}, số tài khoản ${esc(b.account)}" />
+          <a class="btn btn--ghost btn--sm" id="save-qr" href="${qr}" download="qr-don-${esc(o.code)}.png">⬇️ Lưu ảnh QR</a>
+          <p class="hint">Đang dùng chính điện thoại này? Lưu ảnh QR rồi mở app ngân hàng, chọn quét mã từ thư viện ảnh.</p>` : ''}
           <div class="pay__info">
             <div class="pay__row"><span>Ngân hàng</span><b>${esc(b.name)}</b></div>
             ${row('Số TK', b.account)}
-            ${row('Nội dung', 'Don ' + o.code)}
+            ${row('Nội dung', memo)}
           </div>
         </section>`;
   }
@@ -647,6 +700,7 @@ ${payHTML(o)}
       </div>`;
 
     $('#go-pay')?.addEventListener('click', () => $('#pay').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    $('#save-qr')?.addEventListener('click', saveQR);
     $$('[data-copy]', panel).forEach((b) => {
       b.onclick = () => copy(b.dataset.copy).then(() => toast('Đã sao chép: ' + b.dataset.copy));
     });

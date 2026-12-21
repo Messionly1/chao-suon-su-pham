@@ -487,6 +487,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pay { background: var(--white); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; margin-bottom: 16px; }
 .pay__title { font-weight: 700; font-size: 1.05rem; color: var(--red); margin: 0 0 4px; }
 .pay__when { font-size: .9rem; margin: 0 0 12px; }
+.pay__memo { font-size: .9rem; background: var(--yellow-soft); border-radius: 12px; padding: 8px 12px; margin: 0 0 12px; }
 .pay__qr { display: block; width: 220px; height: 220px; margin: 0 auto 12px; background: #fff; border-radius: 12px; }
 .pay .hint { margin: 10px 0 12px; }
 .pay__info { border-top: 1px dashed var(--line); padding-top: 6px; text-align: left; }
