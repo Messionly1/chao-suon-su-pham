@@ -323,6 +323,20 @@
     </div>
   </div>
 
+  <!-- ================= HỎI LẠI TRƯỚC KHI XOÁ GIỎ ================= -->
+  <div class="modal" id="clear-modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__box modal__box--sm ask" role="alertdialog" aria-modal="true" aria-labelledby="clear-title" aria-describedby="clear-desc">
+      <div class="ask__icon" aria-hidden="true">🥣</div>
+      <h3 class="ask__title" id="clear-title">Xoá hết món đã chọn?</h3>
+      <p class="ask__desc" id="clear-desc"><b id="clear-count">0</b> phần trong giỏ sẽ được bỏ ra. Bạn có thể chọn lại từ thực đơn bất cứ lúc nào.</p>
+      <div class="ask__btns">
+        <button class="btn btn--ghost" type="button" id="clear-keep" data-close>Giữ lại</button>
+        <button class="btn btn--primary" type="button" data-clear-yes>Xoá hết</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/js/menu.js"></script>

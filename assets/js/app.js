@@ -140,10 +140,16 @@
     saveCart();
   }
 
+  function askClearCart() {
+    if (!cart.length) return;
+    $('#clear-count').textContent = countAll();
+    openModal($('#clear-modal'));
+    setTimeout(() => $('#clear-keep').focus({ preventScroll: true }), 50);
+  }
   function clearCart() {
-    if (!cart.length || !confirm('Xoá hết các món đã chọn trong giỏ?')) return;
     cart = [];
     saveCart();
+    closeModal($('#clear-modal'));
     toast('Đã xoá hết món trong giỏ');
   }
 
@@ -700,6 +706,8 @@
     } else if (t.matches('[data-line-remove]')) {
       setQty(t.dataset.lineRemove, 0);
     } else if (t.matches('[data-clear-cart]')) {
+      askClearCart();
+    } else if (t.matches('[data-clear-yes]')) {
       clearCart();
     } else if (t.matches('[data-open-cart]')) {
       openCart();

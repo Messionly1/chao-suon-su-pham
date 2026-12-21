@@ -372,6 +372,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cart__remove { text-decoration: underline; padding-inline: 4px; }
 .cart__clear:hover, .cart__remove:hover { color: var(--red); background: var(--red-soft); }
 
+.ask { text-align: center; }
+.ask__icon { width: 76px; height: 76px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 2.2rem; background: var(--yellow-soft); border: 2px dashed var(--yellow); }
+.ask__title { font-family: var(--font-script); font-weight: 400; font-size: 1.8rem; color: var(--red); }
+.ask__desc { margin: 8px 0 20px; color: var(--brown-2); }
+.ask__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
 .addons { margin-top: 20px; padding: 14px; background: var(--yellow-soft); border-radius: 14px; }
 .addons__title { font-weight: 700; margin-bottom: 10px; }
 .addons__list { display: flex; flex-wrap: wrap; gap: 8px; }
